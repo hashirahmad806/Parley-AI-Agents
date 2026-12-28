@@ -16,6 +16,7 @@ class Settings:
     effort: Effort = "low"
     database_url: str = ""
     cors_origins: tuple[str, ...] = ("http://localhost:4321", "http://127.0.0.1:4321")
+    max_rooms: int = 200  # oldest rooms are deleted beyond this, so memory stays bounded
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -33,6 +34,7 @@ class Settings:
             effort=choice("PARLEY_EFFORT", defaults.effort, get_args(Effort)),
             database_url=os.getenv("DATABASE_URL", ""),
             cors_origins=tuple(origins.split(",")) if origins else defaults.cors_origins,
+            max_rooms=int(os.getenv("PARLEY_MAX_ROOMS") or defaults.max_rooms),
         )
 
 

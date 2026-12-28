@@ -1,10 +1,12 @@
 """A room is one LangGraph thread: create it, stream it, decide, rewind."""
 
+from collections import deque
 from collections.abc import AsyncIterator
 from typing import Any
 from uuid import uuid4
 
 from langchain_core.runnables import RunnableConfig
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import START
 from langgraph.graph.state import CompiledStateGraph
 
@@ -45,8 +47,10 @@ def history(values: Values, pending: bool, finished: bool) -> list[RoomEvent]:
 
 
 class Rooms:
-    def __init__(self, graph: CompiledStateGraph[Any, Any, Any, Any]):
+    def __init__(self, graph: CompiledStateGraph[Any, Any, Any, Any], max_rooms: int = 200):
         self.graph = graph
+        self.max_rooms = max_rooms
+        self.recent: deque[str] = deque()
         self.busy: set[str] = set()
 
     @staticmethod
@@ -57,7 +61,14 @@ class Rooms:
         room_id = uuid4().hex
         start = room_input(new.scenario_id, new.limit, new.style, new.target)
         await self.graph.aupdate_state(self.config(room_id), start, as_node=START)
+        await self._forget_oldest(room_id)
         return room_id
+
+    async def _forget_oldest(self, newest: str) -> None:
+        self.recent.append(newest)
+        saver = self.graph.checkpointer
+        while len(self.recent) > self.max_rooms and isinstance(saver, BaseCheckpointSaver):
+            await saver.adelete_thread(self.recent.popleft())
 
     async def snapshot(self, room_id: str) -> tuple[Values, tuple[str, ...]]:
         state = await self.graph.aget_state(self.config(room_id))

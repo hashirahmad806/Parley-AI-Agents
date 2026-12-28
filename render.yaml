@@ -1,0 +1,36 @@
+# Render Blueprint: the website (free static site) and the API (free web service).
+# The agents run on the free scripted test model, so no API key is needed or stored.
+services:
+  - type: web
+    name: parley-agents
+    runtime: static
+    rootDir: apps/web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: PUBLIC_API_URL
+        fromService:
+          name: parley-agents-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: parley-agents-api
+    runtime: python
+    plan: free
+    rootDir: apps/api
+    buildCommand: uv sync --frozen --no-dev
+    startCommand: uv run --no-sync uvicorn --factory parley.api.app:create_app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: PARLEY_BRAINS
+        value: scripted
+      - key: PARLEY_CORS_ORIGINS
+        fromService:
+          name: parley-agents
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
