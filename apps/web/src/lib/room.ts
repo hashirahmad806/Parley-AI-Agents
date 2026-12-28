@@ -87,7 +87,9 @@ export function roomReducer(room: RoomState, event: RoomEvent | { type: 'reset' 
         active: 'negotiator',
         agents: agent('negotiator', 'Waiting for your OK'),
       };
-    case 'scorecard':
-      return { ...room, score: event, approval: null, active: null };
+    case 'scorecard': {
+      const outcome = event.status === 'agreed' ? 'Deal done' : 'No deal';
+      return { ...room, score: event, approval: null, active: null, agents: agent('negotiator', outcome) };
+    }
   }
 }
