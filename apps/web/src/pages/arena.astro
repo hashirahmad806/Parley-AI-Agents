@@ -2,8 +2,9 @@
 import Room from '../components/room/Room';
 import { replays } from '../data/replays';
 import Base from '../layouts/Base.astro';
+import { apiUrl } from '../lib/site';
 
-const api = import.meta.env.PUBLIC_API_URL ?? 'http://127.0.0.1:8000';
+const api = apiUrl(import.meta.env.PUBLIC_API_URL, import.meta.env.DEV);
 ---
 
 <!-- No smooth scrolling here: it would fight the chat panel. -->

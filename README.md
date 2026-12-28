@@ -2,6 +2,8 @@
 
 A team of AI agents that negotiates for you. It researches a fair price, bargains with the other side, never spends past your limit, and waits for your approval.
 
+**[See it live](https://hashirahmad806.github.io/Parley-AI-Agents/)**: the website plays recorded runs of the real agent graph. Negotiating live needs the server, which is not hosted yet.
+
 ```text
  Browser    Astro pages + the negotiation room (React, GSAP, Three.js)
     ↕       server-sent events (public data only)
@@ -54,6 +56,12 @@ cd apps/web; npm test; npm run check; npm run build
 
 `npm run types` rebuilds the TypeScript types from the API. `uv run python -m parley.record ../web/src/data/replays.json` re-records the demo runs the website plays without a server.
 
+## Publish it
+
+- **Website:** every push to `main` publishes it to GitHub Pages ([pages.yml](.github/workflows/pages.yml); in the repository settings, set the Pages source to GitHub Actions).
+- **Server:** [render.yaml](render.yaml) describes it for Render, which asks for a payment card even on free services. Once it is hosted anywhere, set the repository variable `PUBLIC_API_URL` to its address and publish again.
+- **On a portfolio:** `<iframe src="https://hashirahmad806.github.io/Parley-AI-Agents/embed/" title="Parley replay" width="448" height="420" style="border:0;max-width:100%"></iframe>`
+
 ## Where things are
 
 | Path | What is in it |
@@ -67,4 +75,4 @@ cd apps/web; npm test; npm run check; npm run build
 
 ## Not done yet
 
-Live Claude runs and measured scores, rate limits and a spending cap, deployment. See [the design](docs/design/parley-design.md).
+Live Claude runs and measured scores, rate limits and a spending cap, a hosted server. See [the design](docs/design/parley-design.md).

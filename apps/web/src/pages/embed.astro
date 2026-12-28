@@ -4,6 +4,7 @@ import Chart from '../components/Chart.astro';
 import { replays } from '../data/replays';
 import type { TurnEvent } from '../lib/events';
 import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/site';
 
 const { main, limit, scenario } = replays.laptop;
 const turns = main.filter((e): e is TurnEvent => e.type === 'turn');
@@ -20,7 +21,7 @@ const turns = main.filter((e): e is TurnEvent => e.type === 'turn');
       />
       <h3 class="mt-2">Parley</h3>
       <p class="text-sm">Agents that negotiate for you and never spend past your limit.</p>
-      <a class="btn btn-solid mt-3 text-sm" href="/" target="_top">Live demo</a>
+      <a class="btn btn-solid mt-3 text-sm" href={withBase('/')} target="_top">Live demo</a>
     </div>
   </main>
 </Base>

@@ -3,6 +3,7 @@ import '@fontsource-variable/fraunces/opsz.css'; // the optical-size axis gives 
 import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/jetbrains-mono';
 import Nav from '../components/Nav.astro';
+import { withBase } from '../lib/site';
 import '../styles/global.css';
 
 interface Props {
@@ -26,7 +27,7 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="icon" href={withBase('/logo.svg')} type="image/svg+xml" />
   </head>
   <body data-smooth={smooth ? '' : undefined}>
     {nav && <div class="progress" aria-hidden="true" />}

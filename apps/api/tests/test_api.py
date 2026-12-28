@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from parley.api.app import create_app
 from parley.domain.types import Market, Scenario
 from parley.llm.scripted import ScriptedScout, scripted_brains
+from parley.settings import Settings
 
 LAPTOP = {"scenario_id": "laptop", "limit": 52000, "style": "friendly"}
 
@@ -89,6 +90,13 @@ def test_bad_rooms_are_refused(client: TestClient, body: dict[str, Any]):
 def test_an_unknown_room_is_not_found(client: TestClient):
     assert client.get("/api/rooms/nope").status_code == 404
     assert client.post("/api/rooms/nope/run").status_code == 404
+
+
+def test_old_rooms_are_dropped_so_a_public_server_stays_small():
+    app = create_app(brains=scripted_brains(), settings=Settings(max_rooms=2))
+    with TestClient(app) as test_client:
+        oldest, *_ = [new_room(test_client) for _ in range(3)]
+        assert test_client.get(f"/api/rooms/{oldest}").status_code == 404
 
 
 class SlowScout(ScriptedScout):

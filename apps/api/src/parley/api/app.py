@@ -64,10 +64,10 @@ def create_app(
         if checkpointer is None and settings.database_url:
             async with AsyncPostgresSaver.from_conn_string(settings.database_url) as saver:
                 await saver.setup()
-                app.state.rooms = Rooms(build_graph(brains, saver))
+                app.state.rooms = Rooms(build_graph(brains, saver), settings.max_rooms)
                 yield
         else:
-            app.state.rooms = Rooms(build_graph(brains, checkpointer or InMemorySaver()))
+            app.state.rooms = Rooms(build_graph(brains, checkpointer or InMemorySaver()), settings.max_rooms)
             yield
 
     app = FastAPI(title="Parley", lifespan=lifespan)

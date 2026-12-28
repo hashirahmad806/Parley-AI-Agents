@@ -7,6 +7,7 @@ import Results from '../components/Results.astro';
 import Rewind from '../components/Rewind.astro';
 import Team from '../components/Team.astro';
 import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/site';
 ---
 
 <Base title="Parley — agents that negotiate for you" smooth>
@@ -21,12 +22,15 @@ import Base from '../layouts/Base.astro';
     <section class="wrap py-20 text-center">
       <h2>Think you can bargain better?</h2>
       <div class="mt-6 flex flex-wrap justify-center gap-2.5">
-        <a class="btn btn-solid" href="/arena">Try to beat the deal</a>
-        <a class="btn" href="/case-study">Read the case study</a>
+        <a class="btn btn-solid" href={withBase('/arena')}>Try to beat the deal</a>
+        <a class="btn" href={withBase('/case-study')}>Read the case study</a>
       </div>
     </section>
   </main>
   <footer class="border-t border-line py-7 text-sm text-muted">
-    <div class="wrap">Parley · a portfolio project by <b>Your Name</b></div>
+    <div class="wrap">
+      Parley · a portfolio project ·
+      <a class="underline" href="https://github.com/hashirahmad806/Parley-AI-Agents">Code on GitHub</a>
+    </div>
   </footer>
 </Base>

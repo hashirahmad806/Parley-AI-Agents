@@ -100,10 +100,12 @@ export function useRoom(replay: Replay, api: string) {
 
   useEffect(() => {
     void replayMain();
-    health(api).then(
-      (h) => setServer(h.brains),
-      () => setServer(null),
-    );
+    // No server address means a recording-only site, so there is nothing to ask.
+    if (api)
+      health(api).then(
+        (h) => setServer(h.brains),
+        () => setServer(null),
+      );
     return () => abort.current.abort();
     // Runs once per scenario: the parent remounts this component when the scenario changes.
   }, []);

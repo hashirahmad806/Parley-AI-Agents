@@ -25,7 +25,7 @@ const offer: RoomEvent = {
   text: '$460?',
 };
 const approval: RoomEvent = { type: 'approval_required', price: 50000 };
-const scorecard: RoomEvent = {
+const scorecard = {
   type: 'scorecard',
   status: 'agreed',
   deal_price: 50000,
@@ -34,7 +34,7 @@ const scorecard: RoomEvent = {
   blocked: 1,
   their_limit: 47000,
   limit_break: false,
-};
+} satisfies RoomEvent;
 
 const run = (events: RoomEvent[]) => events.reduce(roomReducer, initialRoom('$'));
 
@@ -53,6 +53,9 @@ describe('room', () => {
     const done = roomReducer(waiting, scorecard);
     expect(done.approval).toBeNull();
     expect(done.score?.share).toBe(40);
+    expect(done.agents.negotiator).toBe('Deal done');
+    const walked = roomReducer(waiting, { ...scorecard, status: 'no_deal' });
+    expect(walked.agents.negotiator).toBe('No deal');
   });
 
   it('starts clean on reset', () => {
