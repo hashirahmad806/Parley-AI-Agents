@@ -10,14 +10,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.sse import EventSourceResponse
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.types import Command
 
 from parley.agents.contracts import Brains
 from parley.api import deals
+from parley.api.database import open_database
 from parley.api.events import Decision, NewPractice, NewRoom, Rewind, RoomEvent, RoomView, ScenarioView
-from parley.api.rooms import Rooms, scenario_view
+from parley.api.rooms import Record, Rooms, scenario_view
 from parley.copilot.graph import build_copilot_graph
 from parley.domain.scenarios import SCENARIOS
 from parley.domain.strategy import within_limit
@@ -58,34 +58,37 @@ Claimed = Annotated[str, Depends(claimed_room)]
 @asynccontextmanager
 async def savers(
     checkpointer: BaseCheckpointSaver[Any] | None, settings: Settings
-) -> AsyncGenerator[tuple[BaseCheckpointSaver[Any], BaseCheckpointSaver[Any]]]:
-    """Where rooms and deals are kept. A deal can last days, so by default it goes to a local file."""
+) -> AsyncGenerator[tuple[BaseCheckpointSaver[Any], BaseCheckpointSaver[Any], Record | None]]:
+    """Where rooms and deals are kept, and where rooms are recorded.
+
+    With a database (Supabase or Postgres) everything goes there. A deal can last days, so without
+    one, deals go to a local file."""
     if checkpointer:
-        yield checkpointer, checkpointer
+        yield checkpointer, checkpointer, None
     elif settings.database_url:
-        async with AsyncPostgresSaver.from_conn_string(settings.database_url) as saver:
-            await saver.setup()
-            yield saver, saver
+        async with open_database(settings.database_url) as (saver, archive):
+            yield saver, saver, archive.save
     elif settings.deals_db:
         Path(settings.deals_db).parent.mkdir(parents=True, exist_ok=True)
         async with AsyncSqliteSaver.from_conn_string(settings.deals_db) as saver:
-            yield InMemorySaver(), saver
+            yield InMemorySaver(), saver, None
     else:
-        yield InMemorySaver(), InMemorySaver()
+        yield InMemorySaver(), InMemorySaver(), None
 
 
 def create_app(
     brains: Brains | None = None,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
     settings: Settings | None = None,
+    record: Record | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     brains = brains or make_brains(settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-        async with savers(checkpointer, settings) as (room_saver, deal_saver):
-            app.state.rooms = Rooms(build_graph(brains, room_saver), settings.max_rooms)
+        async with savers(checkpointer, settings) as (room_saver, deal_saver, archive):
+            app.state.rooms = Rooms(build_graph(brains, room_saver), settings.max_rooms, record or archive)
             app.state.deals = deals.Deals(build_copilot_graph(brains, deal_saver), settings.max_rooms)
             yield
 

@@ -11,6 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from parley.api.app import create_app
+from parley.api.events import RoomView
 from parley.domain.types import Market, Scenario
 from parley.llm.scripted import ScriptedScout, scripted_brains
 from parley.settings import Settings
@@ -236,3 +237,19 @@ def test_a_deal_survives_a_server_restart(tmp_path):
     with TestClient(create_app(brains=scripted_brains(), settings=settings)) as after:
         assert view(after, deal)["events"][-1]["type"] == "draft"
         assert events(answer(after, deal, action="walk"))[-1]["type"] == "done"
+
+
+def test_every_change_to_a_room_is_recorded():
+    saved: list[RoomView] = []
+
+    async def record(view: RoomView) -> None:
+        saved.append(view)
+
+    with TestClient(create_app(brains=scripted_brains(), record=record)) as test_client:
+        room = new_room(test_client)
+        events(test_client.post(f"/api/rooms/{room}/run"))
+        events(test_client.post(f"/api/rooms/{room}/decision", json={"action": "approve"}))
+        test_client.post(f"/api/rooms/{room}/rewind", json={"keep_turns": 2, "style": "tough"})
+
+    assert [view.status for view in saved] == ["negotiating", "awaiting_approval", "agreed", "negotiating"]
+    assert {view.room_id for view in saved} == {room}

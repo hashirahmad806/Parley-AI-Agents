@@ -60,9 +60,17 @@ Sign in with `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://plat
 
 The Claude path is tested offline (request shape, privacy, refusals) but has not yet run against the live API. The default model, `claude-opus-5-6`, needs 30-day data retention on the account.
 
-### Keep rooms in Postgres (optional)
+### Save negotiations in Supabase or Postgres (optional)
 
-`docker compose up -d db`, then set `DATABASE_URL`. This path has not been run yet.
+In your Supabase project, press **Connect**, copy the **Session pooler** connection string and put your database password in it. Add it to `.env` as `DATABASE_URL`, then:
+
+```powershell
+cd apps/api; uv run --env-file ../../.env uvicorn --factory parley.api.app:create_app --port 8000 --loop asyncio:SelectorEventLoop
+```
+
+The `--loop` part is needed on Windows. The server creates its tables on first start and locks them against Supabase's public API. Each negotiation is one row in `negotiations`. For a local database instead, run `docker compose up -d db`.
+
+To test against a database: set `TEST_DATABASE_URL`, then `uv run pytest`. The tests add a row or two.
 
 ## Check it
 

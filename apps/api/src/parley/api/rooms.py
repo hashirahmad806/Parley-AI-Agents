@@ -1,7 +1,7 @@
 """A room is one LangGraph thread: create it, stream it, decide, rewind."""
 
 from collections import deque
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any
 from uuid import uuid4
 
@@ -29,6 +29,7 @@ from parley.graph.nodes import scorecard
 from parley.graph.state import negotiation_input, room_input
 
 Values = dict[str, Any]
+Record = Callable[[RoomView], Awaitable[None]]
 
 
 def scenario_view(scenario_id: str) -> ScenarioView:
@@ -87,8 +88,23 @@ class Threads:
 
 
 class Rooms(Threads):
+    def __init__(
+        self,
+        graph: CompiledStateGraph[Any, Any, Any, Any],
+        max_rooms: int = 200,
+        record: Record | None = None,
+    ):
+        super().__init__(graph, max_rooms)
+        self.record = record
+
+    async def _record(self, room_id: str) -> None:
+        if self.record:
+            await self.record(await self.view(room_id))
+
     async def create(self, new: NewRoom) -> str:
-        return await self.open(room_input(new.scenario_id, new.limit, new.style, new.target))
+        room_id = await self.open(room_input(new.scenario_id, new.limit, new.style, new.target))
+        await self._record(room_id)
+        return room_id
 
     async def practice(self, new: NewPractice) -> str:
         """Your own item, with an AI playing the other side."""
@@ -111,7 +127,9 @@ class Rooms(Threads):
             their_limit=new.their_limit,
             their_style="friendly",
         )
-        return await self.open(start)
+        room_id = await self.open(start)
+        await self._record(room_id)
+        return room_id
 
     async def view(self, room_id: str) -> RoomView:
         values, next_nodes = await self.snapshot(room_id)
@@ -130,6 +148,7 @@ class Rooms(Threads):
         config = self.config(room_id)
         async for chunk in self.graph.astream(payload, config, stream_mode="custom", version="v2"):
             yield room_event.validate_python(chunk["data"])
+        await self._record(room_id)
         values, next_nodes = await self.snapshot(room_id)
         if next_nodes == ("approval",):
             yield ApprovalEvent(type="approval_required", price=values["deal_price"])
@@ -144,5 +163,6 @@ class Rooms(Threads):
                 await self.graph.aupdate_state(
                     past.config, {"mandate": past.values["mandate"] | {"style": style}}
                 )
+                await self._record(room_id)
                 return True
         return False
