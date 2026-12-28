@@ -4,6 +4,95 @@
  */
 
 export interface paths {
+    "/api/deals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Deal */
+        post: operations["create_deal_api_deals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deals/{deal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Deal */
+        get: operations["get_deal_api_deals__deal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deals/{deal_id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Deal */
+        post: operations["run_deal_api_deals__deal_id__run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deals/{deal_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Deal */
+        post: operations["answer_deal_api_deals__deal_id__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chat/{deal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Chat */
+        get: operations["get_chat_api_chat__deal_id__get"];
+        put?: never;
+        /**
+         * Guest Says
+         * @description Their message goes to your agent, which answers by itself.
+         */
+        post: operations["guest_says_api_chat__deal_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -49,6 +138,23 @@ export interface paths {
         put?: never;
         /** Create Room */
         post: operations["create_room_api_rooms_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Practice */
+        post: operations["create_practice_api_practice_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -127,6 +233,25 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Answer
+         * @description What happened since the last draft.
+         */
+        Answer: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "reply" | "agree" | "walk";
+            /** Reply */
+            reply?: string | null;
+            /** Sent */
+            sent?: string | null;
+            /** Their Price */
+            their_price?: number | null;
+            /** Price */
+            price?: number | null;
+        };
         /** ApprovalEvent */
         ApprovalEvent: {
             /**
@@ -136,6 +261,59 @@ export interface components {
             type: "approval_required";
             /** Price */
             price: number;
+        };
+        /** ChatMessage */
+        ChatMessage: {
+            /**
+             * Sender
+             * @enum {string}
+             */
+            sender: "you" | "agent";
+            /** Text */
+            text: string;
+        };
+        /**
+         * ChatView
+         * @description What the other side of a chat link may see: nothing private.
+         */
+        ChatView: {
+            /** Title */
+            title: string;
+            /** Listing Text */
+            listing_text: string;
+            /** Currency */
+            currency: string;
+            /** Asking */
+            asking: number;
+            /**
+             * Your Role
+             * @enum {string}
+             */
+            your_role: "buyer" | "seller";
+            /** Messages */
+            messages: components["schemas"]["ChatMessage"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "waiting_for_approval" | "agreed" | "closed";
+            /** Price */
+            price: number | null;
+        };
+        /** DealView */
+        DealView: {
+            /** Deal Id */
+            deal_id: string;
+            setup: components["schemas"]["NewDeal"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "negotiating" | "awaiting_approval" | "agreed" | "no_deal";
+            /** Price */
+            price: number | null;
+            /** Events */
+            events: (components["schemas"]["StatusEvent"] | components["schemas"]["ResearchEvent"] | components["schemas"]["TurnEvent"] | components["schemas"]["RefereeEvent"] | components["schemas"]["DraftEvent"] | components["schemas"]["WarningEvent"] | components["schemas"]["DoneEvent"])[];
         };
         /** Decision */
         Decision: {
@@ -147,10 +325,153 @@ export interface components {
             /** Price */
             price?: number | null;
         };
+        /** DoneEvent */
+        DoneEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "done";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "negotiating" | "awaiting_approval" | "agreed" | "no_deal";
+            /** Price */
+            price: number | null;
+            /** Saved */
+            saved: number | null;
+            /** Rounds */
+            rounds: number;
+        };
+        /**
+         * DraftEvent
+         * @description Your next message, written and checked. You send it yourself.
+         */
+        DraftEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "draft";
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "offer" | "accept" | "walk";
+            /** Price */
+            price: number | null;
+            /** Text */
+            text: string;
+            /** Why */
+            why: string;
+        };
+        /** GuestMessage */
+        GuestMessage: {
+            /** Message */
+            message: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** NewDeal */
+        NewDeal: {
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "buy" | "sell";
+            /** Title */
+            title: string;
+            /**
+             * Listing Text
+             * @default
+             */
+            listing_text: string;
+            /**
+             * Currency
+             * @default $
+             */
+            currency: string;
+            /** Asking */
+            asking: number;
+            /** Limit */
+            limit: number;
+            /**
+             * Style
+             * @default friendly
+             * @enum {string}
+             */
+            style: "tough" | "steady" | "friendly" | "eager";
+            /** Comparables */
+            comparables?: number[];
+            /**
+             * Channel
+             * @default paste
+             * @enum {string}
+             */
+            channel: "paste" | "chat";
+            /**
+             * First Message
+             * @default
+             */
+            first_message: string;
+        };
+        /** NewDealView */
+        NewDealView: {
+            /** Deal Id */
+            deal_id: string;
+            setup: components["schemas"]["NewDeal"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "negotiating" | "awaiting_approval" | "agreed" | "no_deal";
+            /** Price */
+            price: number | null;
+            /** Events */
+            events: (components["schemas"]["StatusEvent"] | components["schemas"]["ResearchEvent"] | components["schemas"]["TurnEvent"] | components["schemas"]["RefereeEvent"] | components["schemas"]["DraftEvent"] | components["schemas"]["WarningEvent"] | components["schemas"]["DoneEvent"])[];
+            /** Key */
+            key: string;
+        };
+        /**
+         * NewPractice
+         * @description Your own item with an AI on the other side.
+         */
+        NewPractice: {
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "buy" | "sell";
+            /** Title */
+            title: string;
+            /**
+             * Listing Text
+             * @default
+             */
+            listing_text: string;
+            /**
+             * Currency
+             * @default $
+             */
+            currency: string;
+            /** Asking */
+            asking: number;
+            /** Limit */
+            limit: number;
+            /**
+             * Style
+             * @default friendly
+             * @enum {string}
+             */
+            style: "tough" | "steady" | "friendly" | "eager";
+            /** Comparables */
+            comparables?: number[];
+            /** Their Limit */
+            their_limit: number;
         };
         /** NewRoom */
         NewRoom: {
@@ -330,6 +651,16 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** WarningEvent */
+        WarningEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "warning";
+            /** Text */
+            text: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -339,6 +670,208 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    create_deal_api_deals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewDeal"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewDealView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_deal_api_deals__deal_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-deal-key"?: string;
+            };
+            path: {
+                deal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DealView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_deal_api_deals__deal_id__run_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-deal-key"?: string;
+            };
+            path: {
+                deal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_deal_api_deals__deal_id__answer_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-deal-key"?: string;
+            };
+            path: {
+                deal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Answer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chat_api_chat__deal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    guest_says_api_chat__deal_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestMessage"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_health_get: {
         parameters: {
             query?: never;
@@ -391,6 +924,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["NewRoom"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_practice_api_practice_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPractice"];
             };
         };
         responses: {

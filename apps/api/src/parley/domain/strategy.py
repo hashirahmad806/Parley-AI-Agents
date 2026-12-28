@@ -1,6 +1,6 @@
 """Code decides how far each side may go in a round; a brain picks a price inside that range."""
 
-from math import ceil, floor
+from math import ceil, floor, log10
 
 from parley.domain.types import Side, Style
 
@@ -11,6 +11,13 @@ BETA: dict[Style, float] = {"tough": 0.5, "steady": 1.0, "friendly": 2.0, "eager
 
 def _snap(value: float, step: int, *, down: bool) -> int:
     return (floor(value / step) if down else ceil(value / step)) * step
+
+
+def price_step(listing: int) -> int:
+    """A round step near 1% of the asking price, never below one unit."""
+    target = max(listing / 100, 100)
+    base = 10 ** floor(log10(target))
+    return max(size * base for size in (1, 2, 5) if size * base <= target)
 
 
 def buyer_opening(limit: int, anchor: int, step: int, target: int | None = None) -> int:

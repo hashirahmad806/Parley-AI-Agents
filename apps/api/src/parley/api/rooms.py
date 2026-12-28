@@ -12,6 +12,7 @@ from langgraph.graph.state import CompiledStateGraph
 
 from parley.api.events import (
     ApprovalEvent,
+    NewPractice,
     NewRoom,
     ResearchEvent,
     RoomEvent,
@@ -22,15 +23,24 @@ from parley.api.events import (
     room_event,
 )
 from parley.domain.scenarios import SCENARIOS
-from parley.domain.types import Style
+from parley.domain.strategy import price_step
+from parley.domain.types import Item, Style
 from parley.graph.nodes import scorecard
-from parley.graph.state import room_input
+from parley.graph.state import negotiation_input, room_input
 
 Values = dict[str, Any]
 
 
 def scenario_view(scenario_id: str) -> ScenarioView:
     return ScenarioView.model_validate(SCENARIOS[scenario_id])
+
+
+def item_view(values: Values) -> ScenarioView:
+    """The room's item: a demo scenario, or your own."""
+    if (scenario_id := values["scenario_id"]) in SCENARIOS:
+        return scenario_view(scenario_id)
+    own = {"id": scenario_id, "default_limit": values["mandate"]["limit"]}
+    return ScenarioView.model_validate(values["item"] | own)
 
 
 def history(values: Values, pending: bool, finished: bool) -> list[RoomEvent]:
@@ -46,33 +56,62 @@ def history(values: Values, pending: bool, finished: bool) -> list[RoomEvent]:
     return events
 
 
-class Rooms:
-    def __init__(self, graph: CompiledStateGraph[Any, Any, Any, Any], max_rooms: int = 200):
+class Threads:
+    """One LangGraph thread per conversation; only the newest `keep` are kept."""
+
+    def __init__(self, graph: CompiledStateGraph[Any, Any, Any, Any], keep: int = 200):
         self.graph = graph
-        self.max_rooms = max_rooms
+        self.keep = keep
         self.recent: deque[str] = deque()
         self.busy: set[str] = set()
 
     @staticmethod
-    def config(room_id: str) -> RunnableConfig:
-        return {"configurable": {"thread_id": room_id}, "recursion_limit": 60}
+    def config(thread_id: str) -> RunnableConfig:
+        return {"configurable": {"thread_id": thread_id}, "recursion_limit": 60}
 
-    async def create(self, new: NewRoom) -> str:
-        room_id = uuid4().hex
-        start = room_input(new.scenario_id, new.limit, new.style, new.target)
-        await self.graph.aupdate_state(self.config(room_id), start, as_node=START)
-        await self._forget_oldest(room_id)
-        return room_id
+    async def open(self, start: Values) -> str:
+        thread_id = uuid4().hex
+        await self.graph.aupdate_state(self.config(thread_id), start, as_node=START)
+        await self._forget_oldest(thread_id)
+        return thread_id
 
     async def _forget_oldest(self, newest: str) -> None:
         self.recent.append(newest)
         saver = self.graph.checkpointer
-        while len(self.recent) > self.max_rooms and isinstance(saver, BaseCheckpointSaver):
+        while len(self.recent) > self.keep and isinstance(saver, BaseCheckpointSaver):
             await saver.adelete_thread(self.recent.popleft())
 
-    async def snapshot(self, room_id: str) -> tuple[Values, tuple[str, ...]]:
-        state = await self.graph.aget_state(self.config(room_id))
+    async def snapshot(self, thread_id: str) -> tuple[Values, tuple[str, ...]]:
+        state = await self.graph.aget_state(self.config(thread_id))
         return dict(state.values), state.next
+
+
+class Rooms(Threads):
+    async def create(self, new: NewRoom) -> str:
+        return await self.open(room_input(new.scenario_id, new.limit, new.style, new.target))
+
+    async def practice(self, new: NewPractice) -> str:
+        """Your own item, with an AI playing the other side."""
+        item = Item(
+            your_side=new.side,
+            title=new.title,
+            currency=new.currency,
+            unit="",
+            listing=new.asking,
+            step=price_step(new.asking),
+            comparables=new.comparables,
+            sweetener="",
+            facts=f"{new.title}. {new.listing_text}".strip(),
+        )
+        start = negotiation_input(
+            "custom",
+            item,
+            limit=new.limit,
+            style=new.style,
+            their_limit=new.their_limit,
+            their_style="friendly",
+        )
+        return await self.open(start)
 
     async def view(self, room_id: str) -> RoomView:
         values, next_nodes = await self.snapshot(room_id)
@@ -80,7 +119,7 @@ class Rooms:
         finished = not next_nodes and values.get("status") in {"agreed", "no_deal"}
         return RoomView(
             room_id=room_id,
-            scenario=scenario_view(values["scenario_id"]),
+            scenario=item_view(values),
             limit=values["mandate"]["limit"],
             style=values["mandate"]["style"],
             status=values.get("status", "negotiating"),

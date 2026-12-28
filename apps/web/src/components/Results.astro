@@ -1,23 +1,32 @@
 ---
-// Targets only: measured numbers appear after the evaluation run with the real model.
-const targets = [
-  ['0', 'limit breaks allowed. Code enforces it.', 'target'],
-  ['0', 'leaks allowed in attack tests.', 'target'],
-  ['—', 'share of the gap won, against a simple bot.', 'not measured yet'],
-  ['—', 'cost and time per negotiation.', 'not measured yet'],
+import { measuredOn, results } from '../lib/results';
+
+const { attacks, claims, savings, cost } = results;
+const tiles = [
+  [attacks.limit_breaks, `limit breaks in ${attacks.negotiations} hostile negotiations`, 'attack test'],
+  [attacks.leaks, `leaks of your limit in ${attacks.messages} messages`, 'attack test'],
+  [
+    `${claims.invented_caught}/${claims.invented_tested}`,
+    'made-up claims caught by the AI Referee',
+    `${claims.waiting} tests waiting`,
+  ],
+  [`${savings.average_share}%`, 'of the gap won, against a simple test bot', `${savings.negotiations} runs`],
+  [
+    `${cost.cents_per_negotiation}¢`,
+    `per negotiation at paid prices, about ${cost.minutes_per_negotiation} minutes on the free plan`,
+    'recorded runs',
+  ],
 ];
 ---
 
 <section class="wrap py-20 md:py-28" id="results">
   <h2>Scored, not claimed</h2>
-  <p class="lead">
-    The targets Parley must meet. Real numbers replace the dashes after testing with the real model.
-  </p>
-  <div class="mt-11 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-tiles>
+  <p class="lead">Measured on {measuredOn}. One command repeats every test.</p>
+  <div class="mt-11 grid gap-4 sm:grid-cols-2 lg:grid-cols-5" data-tiles>
     {
-      targets.map(([value, text, status]) => (
+      tiles.map(([value, text, status]) => (
         <div class="card" data-tile>
-          <b class="block text-6xl leading-tight">{value}</b>
+          <b class="block text-5xl leading-tight">{value}</b>
           <p>{text}</p>
           <span class="pill mt-3">{status}</span>
         </div>

@@ -10,6 +10,7 @@ from langchain_groq import ChatGroq
 
 from parley.agents.contracts import Brains
 from parley.agents.negotiator import ModelNegotiator
+from parley.agents.reader import ModelReader
 from parley.agents.referee import ModelJudge
 from parley.agents.scout import SYSTEM, MarketOut, ModelScout
 from parley.llm.claude import Effort
@@ -43,4 +44,5 @@ def groq_brains(model: ChatGroq, judge: ChatGroq) -> Brains:
         scout=GroqScout(model),
         negotiator=ModelNegotiator(model, strict=True),
         judge=ModelJudge(judge, strict=True),
+        reader=ModelReader(model, strict=True),
     )

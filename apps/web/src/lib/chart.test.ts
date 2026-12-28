@@ -32,4 +32,14 @@ describe('price chart', () => {
     expect(chart.ticks.at(-1)!.value).toBeGreaterThanOrEqual(60000);
     expect(chart.segments.map((s) => s.turn)).toEqual([2, 3, 3]);
   });
+
+  it('marks only the final yes as the deal, not one you countered', () => {
+    const countered = [
+      ...turns,
+      { speaker: 'you', action: 'offer', price: 49000 },
+      { speaker: 'them', action: 'accept', price: 49000 },
+    ] as const;
+    const deals = chartGeometry([...countered], 52000).dots.filter((d) => d.deal);
+    expect(deals.map((d) => d.price)).toEqual([49000]);
+  });
 });

@@ -1,0 +1,15 @@
+---
+import Copilot from '../components/copilot/Copilot';
+import Base from '../layouts/Base.astro';
+import { apiUrl } from '../lib/site';
+
+const api = apiUrl(import.meta.env.PUBLIC_API_URL, import.meta.env.DEV);
+---
+
+<Base title="Parley — your negotiation" description="Your agent drafts each message; you send it yourself.">
+  <main class="wrap pt-24 pb-16">
+    <h1 class="text-4xl!">Your negotiation</h1>
+    <p class="lead">Your agent bargains within your private limit. You only approve the price.</p>
+    <Copilot client:load api={api} />
+  </main>
+</Base>

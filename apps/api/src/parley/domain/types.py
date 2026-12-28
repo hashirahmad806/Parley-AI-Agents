@@ -30,19 +30,33 @@ class Market(TypedDict):
     count: int
 
 
-class Scenario(TypedDict):
-    id: str
-    title: str
+class Item(TypedDict):
+    """What is being negotiated. Both sides may know all of it."""
+
     your_side: Side
+    title: str
     currency: str
     unit: str
     listing: int
     step: int
     comparables: list[int]
-    default_limit: int
-    their_limit: int
-    their_style: Style
     sweetener: str
+    facts: NotRequired[str]  # your own listing text; the demo scenarios have none
+
+
+class Scenario(Item):
+    id: str
+    default_limit: int
+    their_limit: int  # secret until the reveal
+    their_style: Style
+
+
+@dataclass(frozen=True)
+class Reply:
+    """What the other side's message says."""
+
+    price: int | None  # the price it proposes, if any
+    accepts: bool  # it agrees to your last price
 
 
 @dataclass(frozen=True)

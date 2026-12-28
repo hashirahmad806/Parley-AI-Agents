@@ -9,9 +9,9 @@ from langgraph.types import Command
 
 from parley.agents.contracts import Brains, TurnContext
 from parley.domain.strategy import MAX_ROUNDS
-from parley.domain.types import Draft
+from parley.domain.types import Draft, Item
 from parley.graph.build import build_graph
-from parley.graph.state import room_input
+from parley.graph.state import negotiation_input, room_input
 from parley.llm.scripted import scripted_brains
 
 
@@ -119,3 +119,24 @@ def test_no_brain_ever_receives_your_limit():
         assert ctx.round_no == MAX_ROUNDS or 51700 not in {ctx.low, ctx.high, ctx.standing, *ctx.allowed}
         assert ctx.speaker == "you" or ctx.market is None
     assert not any("517" in t["text"] for t in room.of("turn") if t["speaker"] == "you")
+
+
+def test_the_agents_can_negotiate_your_own_item():
+    desk = Item(
+        your_side="buy",
+        title="Study desk",
+        currency="$",
+        unit="",
+        listing=9000,
+        step=100,
+        comparables=[],
+        sweetener="",
+        facts="Two drawers.",
+    )
+    room = Room()
+    start = negotiation_input(
+        "custom", desk, limit=7000, style="friendly", their_limit=6000, their_style="friendly"
+    )
+    state = room.run(start)
+    assert state["status"] == "awaiting_approval" and state["deal_price"] <= 7000
+    assert not room.of("research")  # there were no prices to research

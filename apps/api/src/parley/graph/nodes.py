@@ -8,7 +8,6 @@ from langgraph.types import Command, interrupt
 
 from parley.agents.contracts import Brains, TurnContext
 from parley.domain.rules import accept_line, money
-from parley.domain.scenarios import SCENARIOS
 from parley.domain.score import score
 from parley.domain.strategy import MAX_ROUNDS, buyer_opening, can_accept, price_range, within_limit
 from parley.domain.types import Draft, Mandate, Market, Speaker, Turn
@@ -25,13 +24,15 @@ def _emit(kind: str, **data: Any) -> None:
 
 def scout_node(brains: Brains):  # no return type: LangGraph needs the parameter name "state"
     def scout(state: Public) -> dict[str, Any]:
-        scenario = SCENARIOS[state["scenario_id"]]
-        _emit("status", agent="scout", text="Searching listings…")
-        market = brains.scout.research(scenario)
-        _emit("research", **market)
-        seller: Speaker = "them" if scenario["your_side"] == "buy" else "you"
-        price = scenario["listing"]
-        text = f"Asking {money(price, scenario['currency'])}{scenario['unit']}."
+        item = state["item"]
+        market = None
+        if item["comparables"]:
+            _emit("status", agent="scout", text="Searching listings…")
+            market = brains.scout.research(item)
+            _emit("research", **market)
+        seller: Speaker = "them" if item["your_side"] == "buy" else "you"
+        price = item["listing"]
+        text = f"Asking {money(price, item['currency'])}{item['unit']}."
         listing = Turn(speaker=seller, action="listing", price=price, text=text)
         _emit("turn", index=0, **listing)
         return {
@@ -47,33 +48,33 @@ def scout_node(brains: Brains):  # no return type: LangGraph needs the parameter
 
 def _context(state: Public, speaker: Speaker, mandate: Mandate, market: Market | None) -> TurnContext:
     """Set this turn's price range in code. The limit stays here and never reaches a brain."""
-    scenario = SCENARIOS[state["scenario_id"]]
+    item = state["item"]
     priced = [(t["speaker"], t["price"]) for t in state["turns"] if t["price"] is not None]
     standing = next(price for who, price in reversed(priced) if who == OTHER[speaker])
     mine = [price for who, price in priced if who == speaker]
     round_no = 1 + sum(t["speaker"] == speaker and t["action"] != "listing" for t in state["turns"])
     side = mandate["side"]
     if side == "sell":
-        opening = scenario["listing"]
+        opening = item["listing"]
     else:
-        anchor = market["low"] if market else scenario["listing"] * 4 // 5
-        opening = buyer_opening(mandate["limit"], anchor, scenario["step"], mandate.get("target"))
+        anchor = market["low"] if market else item["listing"] * 4 // 5
+        opening = buyer_opening(mandate["limit"], anchor, item["step"], mandate.get("target"))
     low, high = price_range(
         side,
         opening,
         mandate["limit"],
         min(round_no, MAX_ROUNDS),
         mandate["style"],
-        scenario["step"],
+        item["step"],
         mine[-1] if mine else None,
     )
     return TurnContext(
         speaker=speaker,
         side=side,
-        item=scenario["title"],
-        currency=scenario["currency"],
-        listing=scenario["listing"],
-        sweetener=scenario["sweetener"],
+        item=item["title"],
+        currency=item["currency"],
+        listing=item["listing"],
+        sweetener=item["sweetener"],
         standing=standing,
         low=low,
         high=high,
@@ -81,6 +82,7 @@ def _context(state: Public, speaker: Speaker, mandate: Mandate, market: Market |
         round_no=round_no,
         history=tuple(state["turns"]),
         market=market,
+        facts=item.get("facts", ""),
     )
 
 
@@ -143,7 +145,7 @@ def approval(state: YourView) -> Command[Literal["close", "them_turn"]]:
             price, mandate = int(decision["price"]), state["mandate"]
             if not within_limit(mandate["side"], price, mandate["limit"]):
                 raise ValueError("A counter offer cannot go past your limit.")
-            currency = SCENARIOS[state["scenario_id"]]["currency"]
+            currency = state["item"]["currency"]
             turn = Turn(
                 speaker="you", action="offer", price=price, text=f"I can do {money(price, currency)}."
             )

@@ -34,6 +34,16 @@ cd apps/web; npm install; npm run dev
 
 Open http://localhost:4321. No API key is needed: the agents use a free, scripted test model.
 
+### Your own negotiation
+
+Open http://localhost:4321/copilot, paste a listing and your private limit, and pick who is on the other side:
+
+- **An AI, to try it out:** agents do all the talking; you approve the price.
+- **A chat link:** send it to the other side. They type there, your agent answers by itself within your limit, and you approve. Their page never receives your limit.
+- **Someone elsewhere:** Parley drafts, you send, you paste their reply.
+
+Deals are kept in `apps/api/.parley/deals.db`, so they survive a restart. For messages worth sending, run the server with Groq (below).
+
 ### Use Groq (free)
 
 Put `GROQ_API_KEY` (from [console.groq.com/keys](https://console.groq.com/keys)) in `.env`, then start the server with `PARLEY_BRAINS=groq`:
@@ -72,6 +82,14 @@ cd apps/web; npm test; npm run check; npm run build
 - **Server:** [render.yaml](render.yaml) describes it for Render, which asks for a payment card even on free services. Once it is hosted anywhere, set the repository variable `PUBLIC_API_URL` to its address and publish again.
 - **On a portfolio:** `<iframe src="https://hashirahmad806.github.io/Parley-AI-Agents/embed/" title="Parley replay" width="448" height="420" style="border:0;max-width:100%"></iframe>`
 
+## Measure it
+
+```powershell
+cd apps/api; uv run python -m parley.evals ../web/src/data/results.json
+```
+
+This runs the attack tests (hostile messages and a model built to break the rules), scores the savings, and writes the numbers the website shows. With a Groq key, `uv run --env-file ../../.env python -m parley.evals ../web/src/data/results.json --referee` also tests the real Referee on the claims it has not judged yet.
+
 ## Where things are
 
 | Path | What is in it |
@@ -85,4 +103,4 @@ cd apps/web; npm test; npm run check; npm run build
 
 ## Not done yet
 
-Measured scores across many runs, a live Claude run, rate limits and a spending cap, a hosted server. See [the design](docs/design/parley-design.md).
+The rest of the Referee's claims test, attack tests with real models, a live Claude run, rate limits and a spending cap, a hosted server. See [the design](docs/design/parley-design.md).

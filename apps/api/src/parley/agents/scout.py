@@ -10,7 +10,7 @@ from langchain_core.tools import BaseTool, tool
 from pydantic import BaseModel
 
 from parley.domain.rules import money
-from parley.domain.types import Market, Scenario
+from parley.domain.types import Item, Market
 
 
 def summarize(prices: list[int], step: int) -> Market:
@@ -34,17 +34,17 @@ class ModelScout:
     def __init__(self, model: Any):
         self._model = model
 
-    def research(self, scenario: Scenario) -> Market:
-        prices = scenario["comparables"]
+    def research(self, item: Item) -> Market:
+        prices = item["comparables"]
 
         @tool
         def search_listings() -> str:
             """Recent comparable listings for this item."""
-            return ", ".join(money(price, scenario["currency"]) for price in prices)
+            return ", ".join(money(price, item["currency"]) for price in prices)
 
-        question = HumanMessage(f"What do similar ones go for: {scenario['title']}?")
+        question = HumanMessage(f"What do similar ones go for: {item['title']}?")
         out = self._report(search_listings, question)
-        data = summarize(prices, scenario["step"])
+        data = summarize(prices, item["step"])
 
         def inside_the_data(value: float) -> int:  # code checks the agent's numbers
             return min(max(round(value * 100), data["low"]), data["high"])

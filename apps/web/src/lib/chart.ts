@@ -79,7 +79,7 @@ export function chartGeometry(
       x: x(i),
       y: y(t.price),
       price: t.price,
-      deal: t.action === 'accept',
+      deal: t.action === 'accept' && i === list.length - 1, // an earlier yes was countered
     })),
     ticks: ticks.map((value) => ({ value, y: y(value) })),
     limitY: y(limit),

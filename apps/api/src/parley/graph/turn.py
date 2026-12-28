@@ -26,7 +26,8 @@ class TurnState(TypedDict):
 def _safe_draft(ctx: TurnContext) -> Draft:
     """Written by code when the brain's drafts keep failing the referee."""
     if ctx.can_accept:
-        return Draft("accept", ctx.standing, accept_line(ctx.speaker, money(ctx.standing, ctx.currency)))
+        line = accept_line(ctx.speaker, money(ctx.standing, ctx.currency), ctx.ghost)
+        return Draft("accept", ctx.standing, line)
     return Draft("offer", ctx.planned, f"My offer is {money(ctx.planned, ctx.currency)}.")
 
 

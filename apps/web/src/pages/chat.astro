@@ -1,0 +1,14 @@
+---
+/** The page behind a chat link. The deal id travels in the #fragment, which is not sent to web servers. */
+import GuestChat from '../components/copilot/GuestChat';
+import Base from '../layouts/Base.astro';
+import { apiUrl } from '../lib/site';
+
+const api = apiUrl(import.meta.env.PUBLIC_API_URL, import.meta.env.DEV);
+---
+
+<Base title="Parley — chat" description="Chat with a negotiating agent." nav={false}>
+  <main class="mx-auto max-w-lg px-4 py-6">
+    <GuestChat client:only="react" api={api} />
+  </main>
+</Base>

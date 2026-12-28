@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncGenerator, AsyncIterable, AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -10,11 +11,14 @@ from fastapi.sse import EventSourceResponse
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.types import Command
 
 from parley.agents.contracts import Brains
-from parley.api.events import Decision, NewRoom, Rewind, RoomEvent, RoomView, ScenarioView
+from parley.api import deals
+from parley.api.events import Decision, NewPractice, NewRoom, Rewind, RoomEvent, RoomView, ScenarioView
 from parley.api.rooms import Rooms, scenario_view
+from parley.copilot.graph import build_copilot_graph
 from parley.domain.scenarios import SCENARIOS
 from parley.domain.strategy import within_limit
 from parley.graph.build import build_graph
@@ -51,6 +55,25 @@ async def claimed_room(
 Claimed = Annotated[str, Depends(claimed_room)]
 
 
+@asynccontextmanager
+async def savers(
+    checkpointer: BaseCheckpointSaver[Any] | None, settings: Settings
+) -> AsyncGenerator[tuple[BaseCheckpointSaver[Any], BaseCheckpointSaver[Any]]]:
+    """Where rooms and deals are kept. A deal can last days, so by default it goes to a local file."""
+    if checkpointer:
+        yield checkpointer, checkpointer
+    elif settings.database_url:
+        async with AsyncPostgresSaver.from_conn_string(settings.database_url) as saver:
+            await saver.setup()
+            yield saver, saver
+    elif settings.deals_db:
+        Path(settings.deals_db).parent.mkdir(parents=True, exist_ok=True)
+        async with AsyncSqliteSaver.from_conn_string(settings.deals_db) as saver:
+            yield InMemorySaver(), saver
+    else:
+        yield InMemorySaver(), InMemorySaver()
+
+
 def create_app(
     brains: Brains | None = None,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
@@ -61,21 +84,19 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-        if checkpointer is None and settings.database_url:
-            async with AsyncPostgresSaver.from_conn_string(settings.database_url) as saver:
-                await saver.setup()
-                app.state.rooms = Rooms(build_graph(brains, saver), settings.max_rooms)
-                yield
-        else:
-            app.state.rooms = Rooms(build_graph(brains, checkpointer or InMemorySaver()), settings.max_rooms)
+        async with savers(checkpointer, settings) as (room_saver, deal_saver):
+            app.state.rooms = Rooms(build_graph(brains, room_saver), settings.max_rooms)
+            app.state.deals = deals.Deals(build_copilot_graph(brains, deal_saver), settings.max_rooms)
             yield
 
     app = FastAPI(title="Parley", lifespan=lifespan)
+    app.include_router(deals.router)
+    app.include_router(deals.chat_router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
         allow_methods=["GET", "POST"],
-        allow_headers=["content-type"],
+        allow_headers=["content-type", "x-deal-key"],
     )
 
     @app.get("/api/health")
@@ -95,6 +116,10 @@ def create_app(
         if scenario["your_side"] == "sell" and new.limit > scenario["listing"]:
             raise HTTPException(422, "Your lowest price cannot be above your asking price.")
         return await rooms.view(await rooms.create(new))
+
+    @app.post("/api/practice", status_code=201)
+    async def create_practice(new: NewPractice, rooms: RoomsDep) -> RoomView:
+        return await rooms.view(await rooms.practice(new))
 
     @app.get("/api/rooms/{room_id}")
     async def get_room(room_id: Annotated[str, Depends(existing_room)], rooms: RoomsDep) -> RoomView:

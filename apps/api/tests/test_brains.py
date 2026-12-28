@@ -121,3 +121,26 @@ def test_groq_settings_build_model_brains_and_name_the_recording(monkeypatch):
     assert settings.recorded_with == "gpt-oss-120b on Groq"
     assert Settings(brains="claude").recorded_with == "claude-opus-5-6"
     assert Settings().recorded_with == "scripted"
+
+
+def test_a_message_you_send_says_whom_it_speaks_for():
+    system, human = negotiator_prompt(context(ghost=True))
+    assert "the buyer sends to the seller" in str(system.content)
+    assert "opening message" in str(human.content)
+
+
+class Heard(Canned):
+    """A judge model that keeps what it was asked."""
+
+    def with_structured_output(self, schema: Any, **_: Any) -> Any:
+        def answer(messages: Any) -> dict[str, Any]:
+            self.asked = str(messages[-1].content)
+            return {"parsed": self.parsed, "raw": None, "parsing_error": None}
+
+        return RunnableLambda(answer)
+
+
+def test_the_referee_is_told_which_side_it_checks():
+    judge = Heard(None)
+    ModelJudge(judge).check(context(), Draft("offer", 46000, "$460?"))
+    assert "You are the buyer." in judge.asked

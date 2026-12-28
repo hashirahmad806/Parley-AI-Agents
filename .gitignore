@@ -10,6 +10,7 @@ __pycache__/
 .env.*
 !.env.example
 *.log
+.parley/
 .superpowers/
 apps/web/openapi.json
 docs/superpowers/

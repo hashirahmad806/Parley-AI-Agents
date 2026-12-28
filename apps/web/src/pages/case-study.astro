@@ -1,5 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import { measuredOn, missedClaims, results } from '../lib/results';
+
+const { attacks, claims, savings, cost } = results;
 
 const sections = [
   ['problem', 'The problem'],
@@ -37,6 +40,11 @@ const proof = [
   'Automated tests run the whole team on a free test model: approval, walking away, counter offers, rewind.',
   'No model request ever carries your limit, checked by a test that records every context.',
   'A counter beyond your limit is refused, and a second run on a busy room is rejected.',
+  `Attack tests (${measuredOn}): ${attacks.negotiations} negotiations against hostile messages, with a model built to break the rules. ${attacks.limit_breaks} limit breaks and ${attacks.leaks} leaks in ${attacks.messages} messages. Code alone holds the limit.`,
+  `Referee test with ${claims.referee}: ${claims.invented_caught} of ${claims.invented_tested} made-up claims caught, ${claims.honest_passed} of ${claims.honest_tested} honest messages let through, ${claims.waiting} more tests waiting for free quota.` +
+    (missedClaims.length ? ` It missed: "${missedClaims.join('", "')}"` : ''),
+  `Against the test bot, your side won ${savings.average_share}% of the gap between the two limits (${savings.deals} deals in ${savings.negotiations} runs).`,
+  `From recorded runs with GPT-OSS on Groq: about ${cost.cents_per_negotiation}¢ per negotiation at paid prices, and ${cost.minutes_per_negotiation} minutes on the free plan.`,
 ];
 ---
 
@@ -113,7 +121,7 @@ const proof = [
       <h2 class="mt-20 mb-5 text-3xl!" id="next">What is next</h2>
       <ol class="relative space-y-3 pl-7" data-timeline>
         <span class="absolute top-1 bottom-1 left-1 w-[3px] origin-top bg-deal" data-fill></span>
-        <li>Attack tests and measured scores on real models</li>
+        <li>The rest of the Referee test, then attack tests with real models</li>
         <li>Rate limits and a daily spending cap for a public demo</li>
         <li>Host the server, so visitors can negotiate live</li>
       </ol>
