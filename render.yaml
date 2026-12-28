@@ -1,4 +1,5 @@
 # Render Blueprint: the website (free static site) and the API (free web service).
+# Render asks for a payment card even for these, so the website is on GitHub Pages for now.
 # The agents run on the free scripted test model, so no API key is needed or stored.
 services:
   - type: web
