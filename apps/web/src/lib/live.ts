@@ -68,6 +68,10 @@ export async function stream<E = RoomEvent>(
   for (;;) {
     const { done, value } = await reader.read();
     if (done || signal.aborted) return;
-    await show(JSON.parse(value.data) as E);
+    const event = JSON.parse(value.data) as E | { type: 'error'; message: string };
+    // A stream cannot change its status code, so a failure arrives as an event.
+    if ((event as { type?: string }).type === 'error')
+      throw new Error((event as { message: string }).message);
+    await show(event as E);
   }
 }

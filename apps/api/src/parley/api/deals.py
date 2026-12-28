@@ -24,6 +24,7 @@ from parley.api.events import (
     TurnEvent,
     deal_event,
 )
+from parley.api.limits import said_plainly
 from parley.api.rooms import Threads, Values
 from parley.copilot.graph import Setup, deal_input
 from parley.domain.strategy import within_limit
@@ -151,7 +152,7 @@ async def get_deal(deal_id: Owned, deals: DealsDep) -> DealView:
 
 @router.post("/{deal_id}/run", response_class=EventSourceResponse)
 async def run_deal(deal_id: Claimed, deals: DealsDep) -> AsyncIterable[DealEvent]:
-    async for event in deals.stream(deal_id, None):
+    async for event in said_plainly(deals.stream(deal_id, None)):
         yield event
 
 
@@ -169,7 +170,7 @@ async def answer_payload(answer: Answer, deal_id: Claimed, deals: DealsDep) -> C
 async def answer_deal(
     deal_id: Claimed, payload: Annotated[Any, Depends(answer_payload)], deals: DealsDep
 ) -> AsyncIterable[DealEvent]:
-    async for event in deals.stream(deal_id, payload):
+    async for event in said_plainly(deals.stream(deal_id, payload)):
         yield event
 
 
