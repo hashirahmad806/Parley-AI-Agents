@@ -1,0 +1,3 @@
+# Generated files: npm run types, python -m parley.record
+src/lib/api-types.ts
+src/data/replays.json

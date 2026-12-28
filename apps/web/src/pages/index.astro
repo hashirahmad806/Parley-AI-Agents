@@ -1,0 +1,32 @@
+---
+import GraphStory from '../components/GraphStory.astro';
+import Hero from '../components/Hero.astro';
+import Privacy from '../components/Privacy.astro';
+import Problem from '../components/Problem.astro';
+import Results from '../components/Results.astro';
+import Rewind from '../components/Rewind.astro';
+import Team from '../components/Team.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Parley — agents that negotiate for you" smooth>
+  <main>
+    <Hero />
+    <Problem />
+    <Team />
+    <Privacy />
+    <GraphStory />
+    <Rewind />
+    <Results />
+    <section class="wrap py-20 text-center">
+      <h2>Think you can bargain better?</h2>
+      <div class="mt-6 flex flex-wrap justify-center gap-2.5">
+        <a class="btn btn-solid" href="/arena">Try to beat the deal</a>
+        <a class="btn" href="/case-study">Read the case study</a>
+      </div>
+    </section>
+  </main>
+  <footer class="border-t border-line py-7 text-sm text-muted">
+    <div class="wrap">Parley · a portfolio project by <b>Your Name</b></div>
+  </footer>
+</Base>

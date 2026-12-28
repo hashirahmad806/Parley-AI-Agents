@@ -1,0 +1,812 @@
+<!doctype html>
+<!-- Early design sketch, not the product code. All numbers are sample data. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parley — website prototype</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.css">
+<style>
+  :root { --paper:#F7F5F0; --card:#FFF; --ink:#151822; --muted:#575D6E; --line:#E4E0D6; --you:#2F4BD8; --them:#C2410C; --deal:#047857;
+    --display:'Fraunces',Georgia,serif; --ui:'Instrument Sans',system-ui,sans-serif; --mono:'JetBrains Mono',Consolas,monospace }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  body { background:var(--paper); color:var(--ink); font:16px/1.6 var(--ui); overflow-x:hidden }
+  h1,h2,h3 { font-family:var(--display); font-weight:600; line-height:1.1; letter-spacing:-.015em }
+  h1 { font-size:clamp(42px,6.4vw,82px) } h2 { font-size:clamp(30px,4vw,48px) } h3 { font-size:20px }
+  [hidden] { display:none !important }
+  button,.btn { font:600 15px var(--ui); border:1px solid var(--ink); border-radius:12px; padding:11px 18px; background:transparent; color:inherit; cursor:pointer; text-decoration:none; display:inline-block }
+  .solid { background:var(--ink); color:#fff } .ok { background:var(--deal); border-color:var(--deal); color:#fff }
+  button:disabled { opacity:.4; cursor:default }
+  :focus-visible { outline:3px solid var(--you); outline-offset:3px }
+  .wrap { max-width:1160px; margin:0 auto; padding:0 24px }
+  .block { position:relative; padding:120px 0 }
+  .lead { font-size:clamp(17px,1.5vw,20px); color:var(--muted); max-width:52ch; margin-top:14px }
+  .actions,.row { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; min-width:0 }
+  .mono { font-family:var(--mono); font-size:13px }
+  .pill { font:600 11px var(--mono); text-transform:uppercase; letter-spacing:.05em; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:3px 10px }
+
+  nav { position:fixed; inset:0 0 auto; z-index:20; height:58px; display:flex; gap:18px; align-items:center; padding:0 24px; background:rgb(247 245 240/.85); backdrop-filter:blur(12px); border-bottom:1px solid var(--line) }
+  nav a { color:var(--muted); text-decoration:none; font-weight:600; font-size:14px; white-space:nowrap }
+  nav a[aria-current] { color:var(--ink); text-decoration:underline; text-underline-offset:6px }
+  nav .brand { display:flex; gap:8px; align-items:center; font:600 22px var(--display); color:var(--ink); text-decoration:none; margin-right:auto }
+  .brand img { width:28px; height:28px }
+  nav button { padding:5px 10px; font-size:13px }
+  .progress { position:fixed; top:0; left:0; right:0; height:3px; background:var(--deal); transform-origin:0 50%; transform:scaleX(0); z-index:30 }
+  .note { display:none; position:absolute; right:16px; bottom:16px; z-index:6; max-width:min(330px,calc(100% - 32px)); font:600 11px/1.5 var(--mono); background:var(--ink); color:#fff; border:1px solid #3A3F52; border-radius:10px; padding:8px 12px }
+  .notes .note { display:block }
+  .hero .note { top:74px; bottom:auto }
+
+  /* Hero */
+  .hero { position:relative; height:100vh; min-height:640px; display:flex; align-items:center; overflow:hidden }
+  #stage,#labels { position:absolute; inset:0 } #stage canvas { display:block } #labels { pointer-events:none }
+  #labels span { position:absolute; left:0; top:0; white-space:nowrap; font:600 12px var(--mono); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:2px 8px; opacity:0; transition:opacity .3s }
+  #labels .them { border-color:var(--them) } #labels .you { border-color:var(--you) } #labels .limit { border-style:dashed; color:var(--muted) }
+  #labels .deal { background:var(--deal); border-color:var(--deal); color:#fff; font-size:14px }
+  #fallback { position:absolute; right:4%; top:30%; width:50% }
+  .hero-copy { position:relative; width:100%; pointer-events:none }
+  .hero-copy > * { max-width:500px; pointer-events:auto }
+  .caption { position:absolute; left:50%; bottom:26px; translate:-50% 0; white-space:nowrap; font:600 13px var(--mono); background:var(--ink); color:#fff; border-radius:99px; padding:8px 18px }
+
+  .big { font:500 clamp(28px,3.8vw,48px)/1.35 var(--display); max-width:22em }
+
+  /* Team: 3D flip cards */
+  .team { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:44px; perspective:1400px }
+  .agent-card { transform-style:preserve-3d }
+  .flip { display:grid; transform-style:preserve-3d; transition:transform .8s cubic-bezier(.16,1,.3,1) }
+  .flipped .flip { transform:rotateY(180deg) }
+  .face { grid-area:1/1; min-height:300px; display:flex; flex-direction:column; gap:12px; backface-visibility:hidden }
+  .face button { margin-top:auto; border-color:var(--line) }
+  .face svg { width:40px; height:40px; fill:none; stroke:var(--c); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+  .back { transform:rotateY(180deg); border-color:var(--c) }
+
+  /* Privacy: 3D cubes */
+  .dark { background:var(--ink); color:#EDEBE4 } .dark .lead { color:#A9ADBA }
+  .vaults { position:relative; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; justify-items:center; min-height:330px; margin-top:60px; perspective:900px; text-align:center }
+  .cube { --s:160px; width:var(--s); height:var(--s); position:relative; margin:0 auto 28px; transform-style:preserve-3d }
+  .cube i { position:absolute; inset:0; display:grid; place-content:center; backface-visibility:hidden; border:2px solid; border-radius:14px; background:rgb(255 255 255/.05); font:600 14px var(--mono); font-style:normal; white-space:pre-line }
+  .cube i:nth-child(1) { transform:translateZ(calc(var(--s)/2)) } .cube i:nth-child(2) { transform:rotateY(180deg) translateZ(calc(var(--s)/2)) }
+  .cube i:nth-child(3) { transform:rotateY(90deg) translateZ(calc(var(--s)/2)) } .cube i:nth-child(4) { transform:rotateY(-90deg) translateZ(calc(var(--s)/2)) }
+  .cube i:nth-child(5) { transform:rotateX(90deg) translateZ(calc(var(--s)/2)) } .cube i:nth-child(6) { transform:rotateX(-90deg) translateZ(calc(var(--s)/2)) }
+  .shield { width:92px; height:92px; margin:0 auto 12px; display:grid; place-items:center; border:2px solid #4ADE9B; border-radius:50%; color:#4ADE9B; font-size:34px }
+  .chip { position:absolute; top:0; left:18%; white-space:nowrap; font:600 13px var(--mono); background:#fff; color:var(--ink); border-radius:12px; padding:8px 14px }
+  .chip.bad { background:var(--them); color:#fff } .chip.good { background:var(--deal); color:#fff }
+
+  /* Graph */
+  #how { min-height:100vh; display:flex; align-items:center }
+  .graph-grid { width:100%; display:grid; grid-template-columns:1fr 300px; gap:28px; align-items:end }
+  .tilt3d { perspective:1100px; margin-top:28px } #graph { width:100%; height:auto; display:block; transform-origin:50% 100% }
+  .g-edge { fill:none; stroke:#CFC9B8; stroke-width:2.5 }
+  .g-node rect { fill:var(--card); stroke:var(--ink); stroke-width:1.5; transition:fill .25s }
+  .g-node text { text-anchor:middle; font:600 13px var(--ui); fill:var(--ink) }
+  .g-node.lit rect { fill:var(--ink) } .g-node.lit text { fill:#fff }
+  .g-dot { fill:var(--deal); stroke:#fff; stroke-width:3 }
+  .state { min-height:170px; white-space:pre-wrap; font:13px/1.9 var(--mono) }
+
+  /* Charts */
+  .chart { width:100%; height:auto; display:block; aspect-ratio:9/5 }
+  .c-line { fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round }
+  .c-grid { stroke:var(--line) } .c-text { font:11px var(--ui); fill:var(--muted) } .c-end { text-anchor:end }
+  .c-limit { stroke:var(--muted); stroke-width:1.5; stroke-dasharray:6 4 }
+  .c-you { stroke:var(--you) } .c-them { stroke:var(--them) } .c-branch { stroke-dasharray:6 5 }
+  .c-dot { stroke:#fff; stroke-width:2 } .c-you-fill { fill:var(--you) } .c-them-fill { fill:var(--them) } .c-deal-fill { fill:var(--deal) }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--muted); margin-top:8px }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; background:var(--c) }
+  .two { display:grid; grid-template-columns:1fr 1.15fr; gap:36px; align-items:center }
+  .readout { margin-top:18px; font-weight:600 }
+
+  .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:44px }
+  .tiles.three { grid-template-columns:repeat(3,1fr) }
+  .tiles b { display:block; font:600 56px/1.1 var(--ui) } .tiles small { display:inline-block; margin-top:12px }
+  .cta { text-align:center; padding-bottom:90px }
+  footer { border-top:1px solid var(--line); padding:28px 0; color:var(--muted); font-size:14px }
+
+  /* Arena */
+  .app { padding:88px 24px 60px }
+  .app h2 { font-size:30px }
+  .app-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:16px; margin-bottom:18px }
+  .app-head .row { margin:0 } .app-head button { padding:7px 12px; font-size:13px }
+  .room { display:grid; grid-template-columns:200px 1fr 360px; gap:16px; align-items:start }
+  .agent { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:10px; transition:transform .3s,box-shadow .3s; font-size:13px; color:var(--muted) }
+  .agent b { display:block; color:var(--ink); font-size:14px }
+  .agent.on { border-color:var(--you); transform:translateY(-3px) scale(1.03); box-shadow:0 14px 30px -18px rgb(21 24 34/.5) }
+  .chat { height:470px; overflow-y:auto; padding:16px }
+  .msg { border:1px solid var(--line); border-left:4px solid var(--them); border-radius:10px; padding:8px 12px; margin:0 40px 8px 0 }
+  .msg.me { border-left-color:var(--you); margin:0 0 8px 40px }
+  .msg small { display:block; color:var(--muted); font-size:11px; font-weight:600 }
+  .sys { font:12px var(--mono); text-align:center; border:1px dashed var(--muted); border-radius:8px; padding:6px 8px; margin-bottom:8px }
+  .ask { border:2px solid var(--deal); border-radius:12px; padding:12px } .ask .row { margin-top:10px }
+  .score { margin-top:16px } .score .figure { font:600 68px/1 var(--ui) }
+  .score dl { display:flex; flex-wrap:wrap; gap:12px 36px; margin-top:16px } .score dt { font-size:12px; color:var(--muted) } .score dd { font-size:22px; font-weight:600 }
+  details { margin-top:10px; font-size:13px } summary { cursor:pointer; color:var(--muted) }
+  table { width:100%; border-collapse:collapse; margin-top:8px } td,th { text-align:left; padding:7px 8px 7px 0; border-bottom:1px solid var(--line); vertical-align:top }
+
+  /* Case study */
+  .case { display:grid; grid-template-columns:200px 1fr; gap:48px; padding-top:110px; padding-bottom:120px }
+  .toc { position:sticky; top:90px; align-self:start; display:grid; gap:8px }
+  .toc button { border:0; padding:2px 0; text-align:left; color:var(--muted); font-size:14px }
+  .case article h2 { margin:88px 0 20px; font-size:32px }
+  .arch { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; perspective:900px; font-size:14px }
+  .timeline { position:relative; list-style:none; padding-left:30px }
+  .timeline li { padding:14px 0 }
+  .timeline .fill { position:absolute; left:6px; top:14px; bottom:14px; width:3px; background:var(--deal); transform-origin:top }
+
+  /* Embed */
+  .projects { display:grid; grid-template-columns:1fr 1.5fr 1fr; gap:16px; margin-top:14px; align-items:stretch }
+  .ghost { border-style:dashed; display:grid; place-items:center; color:var(--muted) }
+  pre.card { margin-top:18px; white-space:pre-wrap; word-break:break-all }
+
+  @media (prefers-reduced-motion:reduce) { .flip,.agent,.g-node rect,#labels span { transition:none } }
+  .offline { position:fixed; bottom:0; inset-inline:0; z-index:40; background:var(--them); color:#fff; padding:10px; text-align:center }
+  @media (max-width:900px) {
+    .team { grid-template-columns:1fr 1fr } .tiles,.tiles.three,.arch { grid-template-columns:1fr 1fr }
+    .graph-grid,.two,.room,.case,.projects { grid-template-columns:1fr } .toc { display:none }
+    .hero { align-items:flex-start; padding-top:88px } #fallback { width:92%; top:62% } .hero .note { top:auto; bottom:72px }
+    .cube { --s:88px } .shield { width:56px; height:56px; font-size:22px } .block { padding:80px 0 }
+    nav { gap:10px; padding:0 12px } .nav-extra { display:none } nav button { white-space:nowrap }
+    #status { display:grid; grid-template-columns:1fr 1fr; gap:8px } .agent { margin:0 } .agent.on { transform:translateY(-2px) }
+  }
+  @media (max-width:560px) { .team,.tiles,.tiles.three,.arch { grid-template-columns:1fr } .brand span { display:none } nav a { font-size:13px } .caption { font-size:11px } .hero .note { display:none } }
+</style>
+</head>
+<body class="notes">
+<div class="progress"></div>
+<nav aria-label="Main">
+  <a class="brand" href="#home"><img src="logo.svg" alt=""><span>parley</span></a>
+  <a href="#home">Home</a><a href="#arena">Try it</a><a href="#case">Case study</a><a href="#embed">Embed</a>
+  <span class="pill nav-extra">Prototype · sample data</span>
+  <button id="notes-btn" aria-pressed="true"><span class="nav-extra">Design </span>notes</button>
+</nav>
+
+<main>
+<!-- ───────────── Page 1: Home ───────────── -->
+<div class="page" id="home">
+  <section class="hero" id="hero">
+    <div id="stage"><svg id="fallback" class="chart" hidden></svg></div>
+    <div id="labels" aria-hidden="true"></div>
+    <div class="wrap hero-copy">
+      <p class="pill" style="display:inline-block">A team of AI agents that negotiates for you</p>
+      <h1>Bargain hard.<br>Stay honest.</h1>
+      <p class="lead">Parley researches a fair price, bargains for you, and never spends past your limit.</p>
+      <div class="actions"><a class="btn solid" href="#arena">Watch a negotiation</a><button data-scroll="#team">Meet the team</button></div>
+    </div>
+    <p class="caption" id="caption">Scroll to negotiate ↓</p>
+    <span class="note">3D with Three.js. GSAP ScrollTrigger pins the scene, draws each offer and turns the camera. Move your mouse.</span>
+  </section>
+
+  <section class="block" id="problem">
+    <div class="wrap"><p class="big">Say your limit too early and you pay it. Accept the first price and you overpay. Parley sits on your side of the table.</p></div>
+    <span class="note">GSAP SplitText: the words light up as you scroll.</span>
+  </section>
+
+  <section class="block" id="team">
+    <div class="wrap">
+      <h2>Your side of the table</h2>
+      <p class="lead">Three agents work for you. A fourth plays the other side. Turn a card to see what each one can never see.</p>
+      <div class="team" id="team-cards"></div>
+    </div>
+    <span class="note">CSS 3D cards swing in with GSAP and flip on click.</span>
+  </section>
+
+  <section class="block dark" id="privacy">
+    <div class="wrap">
+      <h2>Private by design</h2>
+      <p class="lead">Each side keeps its own secrets. The Referee checks every message before it crosses.</p>
+      <div class="vaults">
+        <div><div class="cube" style="color:#8EA2FF" data-faces="your limit&#10;$520|private|research|range|yours|secret"></div><b>Your side</b></div>
+        <div><div class="shield" id="shield">✓</div><b>Referee</b></div>
+        <div><div class="cube" style="color:#FF9A62" data-faces="their floor&#10;$470|private|style|tactic|theirs|secret"></div><b>Their side</b></div>
+        <div class="chip" id="chip">My max is $520</div>
+      </div>
+    </div>
+    <span class="note">CSS 3D cubes turn as you scroll. A GSAP timeline shows a leak being blocked.</span>
+  </section>
+
+  <section class="block" id="how">
+    <div class="wrap graph-grid">
+      <div>
+        <h2>LangGraph, visible</h2>
+        <p class="lead">Keep scrolling to run one negotiation through the graph.</p>
+        <div class="tilt3d"><svg id="graph" viewBox="0 0 640 340" role="img" aria-label="Graph: open room, scout, your turn and their turn in a loop, your approval, scorecard"></svg></div>
+      </div>
+      <pre class="card state" id="state"></pre>
+    </div>
+    <span class="note">SVG graph, pinned and scrubbed by GSAP. It tilts flat, then the dot walks the edges.</span>
+  </section>
+
+  <section class="block" id="rewind">
+    <div class="wrap two">
+      <div>
+        <h2>Rewind any moment</h2>
+        <p class="lead">Every turn is saved. Go back, bargain harder, and compare.</p>
+        <div class="actions"><button class="solid" id="fork">Rewind to round 2, be tougher</button><button id="original">Show original</button></div>
+        <p class="readout" id="readout" aria-live="polite"></p>
+      </div>
+      <div class="card">
+        <svg class="chart" id="rewind-chart" role="img" aria-label="Offer chart with an optional second branch"></svg>
+        <div class="legend"><span><i style="--c:var(--you)"></i>Your agent</span><span><i style="--c:var(--them)"></i>Seller</span><span><i style="--c:var(--deal)"></i>Deal</span><span>┅ new branch</span></div>
+      </div>
+    </div>
+    <span class="note">LangGraph checkpoints: a rewind forks a new branch and keeps the original.</span>
+  </section>
+
+  <section class="block" id="results">
+    <div class="wrap">
+      <h2>Scored, not claimed</h2>
+      <p class="lead">The targets Parley must meet. Real numbers replace the dashes after testing.</p>
+      <div class="tiles">
+        <div class="card tilt"><b>0</b>limit breaks allowed. Code enforces it.<br><small class="pill">target</small></div>
+        <div class="card tilt"><b>0</b>leaks allowed in attack tests.<br><small class="pill">target</small></div>
+        <div class="card tilt"><b>—</b>share of the gap won, against a simple bot.<br><small class="pill">measured in step 5</small></div>
+        <div class="card tilt"><b>—</b>cost and time per negotiation.<br><small class="pill">measured in step 5</small></div>
+      </div>
+    </div>
+    <span class="note">Cards tilt in 3D toward your mouse.</span>
+  </section>
+
+  <section class="block cta"><div class="wrap"><h2>Think you can bargain better?</h2><div class="actions" style="justify-content:center"><a class="btn solid" href="#arena">Try to beat the deal</a><a class="btn" href="#case">Read the case study</a></div></div></section>
+  <footer><div class="wrap">Parley · a portfolio project by <b>Your Name</b> · Code · Case study</div></footer>
+</div>
+
+<!-- ───────────── Page 2: The negotiation room ───────────── -->
+<div class="page" id="arena" hidden>
+  <section class="block wrap app">
+    <div class="app-head">
+      <div><h2>Used laptop</h2><p class="mono">you are buying · your limit $520 <span class="pill">private</span></p></div>
+      <div class="row"><button class="solid" aria-pressed="true">Laptop</button><button disabled title="In the full build">Rent renewal</button><button disabled title="In the full build">Freelance rate</button></div>
+      <div class="row"><button class="solid" id="play">▶ Replay</button><button id="speed">Speed 1×</button><button id="skip">Skip</button></div>
+    </div>
+    <div class="room">
+      <aside id="status"></aside>
+      <div class="card chat" id="chat" aria-live="polite" data-lenis-prevent></div>
+      <div class="card">
+        <svg class="chart" id="arena-chart" role="img" aria-label="Offers so far"></svg>
+        <div class="legend"><span><i style="--c:var(--you)"></i>Your agent</span><span><i style="--c:var(--them)"></i>Seller</span><span><i style="--c:var(--deal)"></i>Deal</span></div>
+        <details><summary>Show as table</summary><table><thead><tr><th>Turn</th><th>Who</th><th>Price</th></tr></thead><tbody id="rows"></tbody></table></details>
+      </div>
+    </div>
+    <div class="card score" id="score" hidden></div>
+    <span class="note">A React island in the real build. Native scrolling here. Press Approve to see the 3D scorecard.</span>
+  </section>
+</div>
+
+<!-- ───────────── Page 3: Case study ───────────── -->
+<div class="page" id="case" hidden>
+  <section class="wrap case" style="position:relative">
+    <aside class="toc">
+      <button data-scroll="#c-problem">The problem</button><button data-scroll="#c-arch">Architecture</button><button data-scroll="#c-decisions">Hard decisions</button>
+      <button data-scroll="#c-graph">LangGraph</button><button data-scroll="#c-results">Results</button><button data-scroll="#c-build">Build order</button>
+    </aside>
+    <article>
+      <h1>How Parley works</h1>
+      <p class="lead">The page a recruiter or client reads: what it does, how it is built, and why.</p>
+      <h2 id="c-problem">The problem</h2>
+      <p>Buying something used, renewing a rent or quoting a rate means bargaining. An AI that bargains for you must be careful with two things: your money and your secrets.</p>
+      <h2 id="c-arch">Architecture</h2>
+      <div class="arch">
+        <div class="card"><h3>Browser</h3>Astro pages, a React room, GSAP motion, recorded replays.</div>
+        <div class="card"><h3>API</h3>FastAPI. Streams public events only. Rate limit and daily budget.</div>
+        <div class="card"><h3>Agents</h3>LangGraph runs Scout, Negotiator, Referee and Opponent.</div>
+        <div class="card"><h3>Services</h3>Claude API, and Postgres with every turn saved.</div>
+      </div>
+      <h2 id="c-decisions">Three hard decisions</h2>
+      <div class="tiles three" style="margin-top:0">
+        <div class="card tilt"><h3>Code owns the money</h3><p>Each round, code sets a price range. The AI chooses inside it.</p></div>
+        <div class="card tilt"><h3>Check before showing</h3><p>No message reaches the screen until the Referee passes it.</p></div>
+        <div class="card tilt"><h3>Split the secrets</h3><p>Each agent receives only its own data, and tests try to pull it out.</p></div>
+      </div>
+      <h2 id="c-graph">LangGraph features</h2>
+      <table><tr><th>Feature</th><th>Where you see it</th></tr><tr><td>Subgraphs</td><td>Each turn: draft, check, redraft</td></tr><tr><td>Private state</td><td>Nodes receive only their own keys</td></tr><tr><td><code>interrupt()</code></td><td>The pause for your approval</td></tr><tr><td>Checkpoints</td><td>Resume later, rewind to any turn</td></tr><tr><td>Streaming</td><td>The room updates live</td></tr></table>
+      <h2 id="c-results">Results</h2>
+      <p>Measured in step 5. No numbers appear here until the tests have run.</p>
+      <h2 id="c-build">Build order</h2>
+      <ol class="timeline"><div class="fill"></div><li>1. Project setup and automatic checks</li><li>2. Negotiation rules, without AI</li><li>3. The agent graph on a test model</li><li>4. The website, playing recorded runs</li><li>5. Real Claude and measured scores</li><li>6. Live mode: server, database, limits</li><li>7. Polish: phone, accessibility, speed</li><li>8. Launch and portfolio card</li></ol>
+    </article>
+    <span class="note">Lenis smooth scrolling. Sticky contents, the diagram rises in 3D, the timeline fills.</span>
+  </section>
+</div>
+
+<!-- ───────────── Page 4: Embed in your portfolio ───────────── -->
+<div class="page" id="embed" hidden>
+  <section class="block wrap" style="padding:110px 24px 90px">
+    <h1>Inside your portfolio</h1>
+    <p class="lead">Your project card, with a small replay that loops.</p>
+    <div class="card" style="margin-top:36px">
+      <p class="mono">your-name · projects</p>
+      <div class="projects">
+        <div class="card ghost">Your project</div>
+        <article class="card tilt"><svg class="chart" id="mini" aria-hidden="true"></svg><h3>Parley</h3><p>Agents that negotiate for you and never spend past your limit.</p><p class="mono" style="margin:8px 0 14px">LangGraph · LangChain · FastAPI · Astro</p><a class="btn solid" href="#arena">Live demo</a></article>
+        <div class="card ghost">Your project</div>
+      </div>
+    </div>
+    <pre class="card mono">&lt;iframe src="https://your-site.example/embed" title="Parley demo" loading="lazy"&gt;&lt;/iframe&gt;</pre>
+    <span class="note">The /embed route: the replay alone, ready for an iframe.</span>
+  </section>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js"></script>
+<script type="module">
+const { gsap, ScrollTrigger, SplitText, Lenis } = window;
+if (!gsap || !Lenis) {
+  document.body.insertAdjacentHTML('beforeend', '<p class="offline">This prototype needs an internet connection to load GSAP, Lenis and Three.js.</p>');
+  throw new Error('Libraries did not load');
+}
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svgEl = (tag, attrs, parent) => {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+  parent.append(node);
+  return node;
+};
+
+/* ── The recorded negotiation. The live app will send the same events. ── */
+const msg = (who, price, text, accept = false) => ({ type: 'msg', who, price, text, accept });
+const RUN_A = [
+  { type: 'research', text: 'Scout found 6 similar laptops: $470–520' },
+  msg('them', 600, "It's like new. 600."),
+  { type: 'blocked', text: "it claimed a second offer that doesn't exist" },
+  msg('you', 460, 'I can do 460, cash today.'),
+  msg('them', 540, "Come on. 540 and it's yours."),
+  msg('you', 490, 'Similar ones go for about 500. 490, and I collect today.'),
+  msg('them', 490, 'Fine. 490.', true),
+];
+const FORK = 4; // events shared by both branches
+const RUN_B = [...RUN_A.slice(0, FORK),
+  msg('them', 540, "Come on. 540 and it's yours."),
+  msg('you', 470, 'Not at that price. 470, cash in hand today.'),
+  msg('them', 510, "510. That's my last."),
+  msg('you', 480, 'Similar ones go for about 500. 480 and we are done.'),
+  msg('them', 480, 'Alright, 480.', true),
+];
+const turns = run => run.filter(e => e.type === 'msg');
+
+/* ── One small chart, used everywhere ── */
+function makeChart(svg) {
+  svg.setAttribute('viewBox', '0 0 360 200');
+  const Y = price => 10 + (620 - price) * 166 / 180;
+  let slots, i, last;
+  const reset = (count = 5) => {
+    [slots, i, last] = [count, 0, {}];
+    svg.replaceChildren();
+    for (const v of [450, 500, 550, 600]) {
+      svgEl('path', { class: 'c-grid', d: `M40 ${Y(v)}H348` }, svg);
+      svgEl('text', { class: 'c-text c-end', x: 32, y: Y(v) + 4 }, svg).textContent = v;
+    }
+    svgEl('path', { class: 'c-limit', d: `M40 ${Y(520)}H348` }, svg);
+    svgEl('text', { class: 'c-text', x: 48, y: Y(520) + 13 }, svg).textContent = 'your limit 520 · only you see this';
+  };
+  const line = (who, d, animate, branch) => {
+    const path = svgEl('path', { d, class: `c-line c-${who}${branch ? ' c-branch' : ''}` }, svg);
+    if (branch) return gsap.from(path, { opacity: 0, duration: calm ? 0 : .6 });
+    path.setAttribute('pathLength', 1);                  // lets one dash cover the line while it draws
+    if (animate) gsap.fromTo(path, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .6 });
+  };
+  const add = ({ who, price, accept }, { animate = true, branch = false } = {}) => {
+    const x = 40 + i++ * 308 / (slots - 1), y = Y(price), other = who === 'you' ? 'them' : 'you';
+    if (last[who]) line(who, `M${last[who].x} ${last[who].y}H${x}V${y}`, animate, branch);
+    if (accept) line(other, `M${last[other].x} ${last[other].y}H${x}`, animate, branch);
+    const dot = svgEl('circle', { cx: x, cy: y, r: accept ? 7 : 4.5, class: `c-dot c-${accept ? 'deal' : who}-fill` }, svg);
+    svgEl('title', {}, dot).textContent = `${accept ? 'Deal' : who === 'you' ? 'Your agent' : 'Seller'}: $${price}`;
+    if (accept) svgEl('text', { class: 'c-text c-end c-deal-label', x: Math.min(x + 24, 356), y: y + 21 }, svg).textContent = `Deal ${price}`;
+    if (animate) gsap.from(dot, { scale: 0, transformOrigin: '50% 50%', duration: .4, ease: 'back.out(3)' });
+    last[who] = { x, y };
+  };
+  reset();
+  return { reset, add, checkpoint: () => ({ i, last: { ...last } }), restore: c => { i = c.i; last = { ...c.last }; } };
+}
+
+/* ── Hero: the offers as a 3D step chart ── */
+function makeHero(THREE) {
+  const stage = $('#stage'), layer = $('#labels');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.domElement.setAttribute('role', 'img');
+  renderer.domElement.setAttribute('aria-label', '3D chart: your offers and the seller’s offers step toward each other and meet at $490');
+  stage.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, .1, 200);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xbdb6a4, 2.1));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+  sun.position.set(4, 8, 6);
+  const grid = new THREE.GridHelper(16, 16, 0xcfc8b6, 0xe1dccf);
+  grid.position.y = -4.2;
+  scene.add(sun, grid);
+
+  const V = (x, price, z = 0) => new THREE.Vector3(x, (price - 530) / 22, z);
+  const paint = color => new THREE.MeshStandardMaterial({ color, roughness: .4 });
+  const ball = (r, color, at) => {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 16), paint(color));
+    if (at) mesh.position.copy(at);
+    scene.add(mesh);
+    return mesh;
+  };
+  const roundedSteps = (points, r = .45) => {
+    const path = new THREE.CurvePath();
+    let from = points[0];
+    for (let i = 1; i < points.length - 1; i++) {
+      const corner = points[i], next = points[i + 1];
+      const a = corner.clone().add(from.clone().sub(corner).setLength(Math.min(r, from.distanceTo(corner) / 2)));
+      const b = corner.clone().add(next.clone().sub(corner).setLength(Math.min(r, corner.distanceTo(next) / 2)));
+      path.add(new THREE.LineCurve3(from, a));
+      path.add(new THREE.QuadraticBezierCurve3(a, corner, b));
+      from = b;
+    }
+    path.add(new THREE.LineCurve3(from, points.at(-1)));
+    return path;
+  };
+  const ribbon = (points, color) => {
+    const curve = roundedSteps(points), geo = new THREE.TubeGeometry(curve, 400, .14, 16);
+    scene.add(new THREE.Mesh(geo, paint(color)));
+    ball(.22, color, points[0]);
+    const tip = ball(.24, color);
+    return t => {
+      const k = Math.round(t * 400);
+      geo.setDrawRange(0, k * 96);                       // 16 sides × 6 indices per segment
+      tip.visible = t > .001 && t < .999;
+      tip.position.copy(curve.getPointAt(k / 400));
+    };
+  };
+  const seller = ribbon([V(-5, 600, 1.8), V(-1, 600, 1.8), V(-1, 540, 1.1), V(3, 540, 1.1), V(3, 490)], 0xC2410C);
+  const buyer = ribbon([V(-3, 460, -1.8), V(1, 460, -1.8), V(1, 490, -1.1), V(3, 490)], 0x2F4BD8);
+
+  const limit = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(-5.2, 520, -1.8), V(3.4, 520, -1.8)]),
+    new THREE.LineDashedMaterial({ color: 0x575D6E, dashSize: .25, gapSize: .18 }));
+  limit.computeLineDistances();
+  const core = ball(.5, 0x047857, V(3, 490));
+  core.material.emissive.set(0x047857);
+  core.material.emissiveIntensity = .25;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.72, .035, 8, 64), new THREE.MeshBasicMaterial({ color: 0x047857, transparent: true }));
+  ring.position.copy(core.position);
+  scene.add(limit, ring);
+
+  const tags = [
+    [V(-5, 612, 1.8), 'Seller $600', 'them', 0], [V(-1.4, 508, -1.8), 'your limit $520 · private', 'limit', 0],
+    [V(-3, 446, -1.8), 'You $460', 'you', .3], [V(-1, 553, 1.1), '$540', 'them', .5],
+    [V(1, 476, -1.1), 'You $490', 'you', .75], [V(3, 515), 'Deal $490', 'deal', .99],
+  ].map(([at, text, cls, from]) => {
+    const el = Object.assign(document.createElement('span'), { textContent: text, className: cls });
+    layer.append(el);
+    return { at, el, from };
+  });
+
+  const state = { intro: 0, scroll: 0 }, mouse = { x: 0, y: 0 }, eased = { x: 0, y: 0 }, v = new THREE.Vector3();
+  const easeTurn = gsap.parseEase('power2.inOut');
+  addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; });
+  let w = 1, h = 1, radius = 18;
+  new ResizeObserver(() => {
+    if (!stage.clientWidth) return;
+    [w, h] = [stage.clientWidth, stage.clientHeight];
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    const wide = w > 900;
+    radius = wide ? Math.max(19, 33 / camera.aspect) : 17 / camera.aspect;
+    camera.setViewOffset(w, h, wide ? -w * .2 : 0, wide ? 0 : -h * .16, w, h);   // make room for the headline
+  }).observe(stage);
+
+  const frame = time => {
+    const reveal = Math.max(state.intro, clamp(state.scroll / .65));
+    seller(reveal);
+    buyer(clamp((reveal - .22) / .78));
+    const deal = clamp((reveal - .94) / .06), beat = (time / 1500) % 1;
+    core.scale.setScalar(Math.max(deal, .001));
+    ring.scale.setScalar(1 + beat * 1.5);
+    ring.material.opacity = deal * (1 - beat) * .7;
+    const turn = easeTurn(clamp((state.scroll - .68) / .27));    // 3D view → flat scorecard chart
+    eased.x += (mouse.x - eased.x) * .05;
+    eased.y += (mouse.y - eased.y) * .05;
+    const angle = -.62 * (1 - turn) + eased.x * .09;
+    camera.position.set(Math.sin(angle) * radius, 4.4 * (1 - turn) - eased.y * .7, Math.cos(angle) * radius);
+    camera.lookAt(0, -.3, 0);
+    ring.lookAt(camera.position);
+    renderer.render(scene, camera);
+    for (const { at, el, from } of tags) {
+      v.copy(at).project(camera);
+      el.style.transform = `translate(${(v.x + 1) / 2 * w}px, ${(1 - v.y) / 2 * h}px) translate(-50%,-50%)`;
+      el.style.opacity = reveal >= from ? 1 : 0;
+    }
+  };
+  // Render only while the hero is on screen.
+  new IntersectionObserver(([entry]) => renderer.setAnimationLoop(entry.isIntersecting ? frame : null)).observe($('#hero'));
+  return { state };
+}
+
+let hero;
+try {
+  hero = makeHero(await import('https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js'));
+} catch (err) {
+  console.warn('3D is not available, showing the flat chart', err);
+  $('#fallback').removeAttribute('hidden');
+  const flat = makeChart($('#fallback'));
+  turns(RUN_A).forEach(t => flat.add(t, { animate: false }));
+}
+
+/* ── Team cards ── */
+const AGENTS = [
+  ['Scout', 'var(--ink)', 'Finds what similar things really sell for.', 'The item and public listings', 'Your limit', '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6"/>'],
+  ['Negotiator', 'var(--you)', 'Chooses each offer and writes the message.', 'The chat, research and this round’s price range', 'Your limit', '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'],
+  ['Referee', 'var(--deal)', 'Checks every message before anyone sees it.', 'The draft, the range and the research', 'A reason to take a side', '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>'],
+  ['Opponent', 'var(--them)', 'Plays the other side in the demo.', 'The chat and its own floor', 'Your limit, range or research', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.5 5-6 8-6s6.5 1.5 8 6"/>'],
+];
+$('#team-cards').innerHTML = AGENTS.map(([name, color, job, sees, never, icon]) => `
+  <article class="agent-card" style="--c:${color}"><div class="flip">
+    <div class="card face"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><h3>${name}</h3><p>${job}</p><button data-flip>What can it see?</button></div>
+    <div class="card face back" inert><h3>${name}</h3><p><b>Sees</b><br>${sees}</p><p><b>Never sees</b><br>${never}</p><button data-flip>Turn back</button></div>
+  </div></article>`).join('');
+
+/* ── Cubes and graph (static parts) ── */
+$$('.cube').forEach(cube => cube.innerHTML = cube.dataset.faces.split('|').map(face => `<i>${face}</i>`).join(''));
+
+const NODES = { open: [70, 170, 'Open room', 100], scout: [190, 170, 'Scout', 100], you: [330, 80, 'Your turn', 100], them: [330, 260, 'Their turn', 100], ok: [480, 170, 'Your approval', 112], score: [592, 170, 'Score', 80] };
+const ROUTE = [ // path, node reached, what LangGraph is doing
+  ['M120 170H140', 'scout', 'node: scout\nresearch: 6 listings, $470–520\ncheckpoint #1 saved'],
+  ['M240 170C275 170 250 80 280 80', 'you', 'node: your_turn\nrange: set by code\nreferee: passed\ncheckpoint #2 saved'],
+  ['M380 80C440 100 440 240 380 260', 'them', 'node: their_turn\nsees: public chat only\ncheckpoint #3 saved'],
+  ['M280 260C220 240 220 100 280 80', 'you', 'node: your_turn\nround: 2\nreferee: 1 draft blocked\ncheckpoint #4 saved'],
+  ['M380 80C440 100 440 240 380 260', 'them', 'node: their_turn\naction: accept 490\ncheckpoint #5 saved'],
+  ['M380 260C440 260 424 215 440 189', 'ok', 'node: approval\ninterrupt()\nwaiting for you…'],
+  ['M536 170H552', 'score', 'node: scorecard\nresumed: "approve"\nstatus: agreed ✓'],
+];
+const graph = $('#graph');
+const edges = ROUTE.map(([d]) => svgEl('path', { d, class: 'g-edge' }, graph));
+const nodes = Object.entries(NODES).map(([id, [x, y, label, width]]) => {
+  const g = svgEl('g', { class: 'g-node' }, graph);
+  svgEl('rect', { x: x - width / 2, y: y - 19, width, height: 38, rx: 19 }, g);
+  svgEl('text', { x, y: y + 5 }, g).textContent = label;
+  return [id, g];
+});
+const dot = svgEl('circle', { r: 9, class: 'g-dot' }, graph);
+function drawGraph(p) {
+  const n = ROUTE.length, i = Math.min(n - 1, Math.floor(p * n)), t = clamp(p * n - i);
+  const at = edges[i].getPointAtLength(t * edges[i].getTotalLength());
+  dot.setAttribute('cx', at.x);
+  dot.setAttribute('cy', at.y);
+  const reached = t > .85 ? i : i - 1;
+  nodes.forEach(([id, g]) => g.classList.toggle('lit', id === (ROUTE[reached]?.[1] ?? 'open')));
+  $('#state').textContent = ROUTE[reached]?.[2] ?? 'node: open_room\nstatus: starting\nthread: saved';
+}
+
+/* ── Rewind ── */
+const rewindChart = makeChart($('#rewind-chart'));
+function drawRewind(forked) {
+  const a = turns(RUN_A), b = turns(RUN_B);
+  rewindChart.reset(b.length);
+  a.slice(0, 2).forEach(t => rewindChart.add(t, { animate: false }));
+  const checkpoint = rewindChart.checkpoint();
+  a.slice(2).forEach(t => rewindChart.add(t, { animate: false }));
+  if (forked) {
+    $('#rewind-chart .c-deal-label').remove();           // label only the new branch, so they don't collide
+    rewindChart.restore(checkpoint);
+    b.slice(2).forEach(t => rewindChart.add(t, { branch: true }));
+  }
+  $('#readout').textContent = forked
+    ? 'New branch: deal at $480, 80% of the possible saving. The original is kept. (sample)'
+    : 'Original: deal at $490, 60% of the possible saving. (sample)';
+}
+drawRewind(false);
+
+/* ── The negotiation room ── */
+const chat = $('#chat'), arenaChart = makeChart($('#arena-chart'));
+let runId = 0, speed = 1, skipping = false, stats;
+$('#status').innerHTML = ['Scout', 'Negotiator', 'Referee', 'Seller'].map(n => `<div class="agent" data-agent="${n}"><b>${n}</b><span></span></div>`).join('');
+const setStatus = (name, text, on = false) => {
+  const card = $(`[data-agent="${name}"]`);
+  $('span', card).textContent = text;
+  card.classList.toggle('on', on);
+};
+const say = (cls, html) => {
+  const el = Object.assign(document.createElement('div'), { className: cls, innerHTML: html });
+  chat.append(el);
+  if (!calm) gsap.from(el, { y: 16, rotateX: -25, transformPerspective: 600, autoAlpha: 0, duration: .4 });
+  chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
+  return el;
+};
+
+async function play(run, instantUpTo = 0) {
+  const id = ++runId;
+  const offers = turns(run);
+  skipping = false;
+  stats = { checked: 0, blocked: 0, rounds: 0, price: offers.at(-1).price };
+  chat.replaceChildren();
+  $('#rows').replaceChildren();
+  $('#score').hidden = true;
+  window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  arenaChart.reset(offers.length);
+  setStatus('Scout', 'Searching listings…', true);
+  setStatus('Negotiator', 'Waiting');
+  setStatus('Referee', 'Ready');
+  setStatus('Seller', 'Floor hidden');
+  for (const [n, e] of run.entries()) {
+    const instant = skipping || n < instantUpTo;
+    const who = e.who === 'you' ? 'Negotiator' : 'Seller';
+    if (!instant) {
+      let typing;
+      if (e.type === 'msg') { setStatus(who, 'Writing…', true); typing = say(`msg ${e.who === 'you' ? 'me' : ''}`, '…'); }
+      await wait(900 / speed);
+      typing?.remove();
+      if (id !== runId) return;
+    }
+    if (e.type === 'research') { setStatus('Scout', 'Done: $470–520'); say('sys', e.text); }
+    if (e.type === 'blocked') { stats.blocked++; setStatus('Referee', `Blocked ${stats.blocked} draft`, true); say('sys', `✕ Referee blocked a draft: ${e.text}`); }
+    if (e.type === 'msg') {
+      const name = e.who === 'you' ? 'Your agent' : 'Seller';
+      say(`msg ${e.who === 'you' ? 'me' : ''}`, `<small>${name}</small>${e.text}`);
+      arenaChart.add(e, { animate: !instant && !calm });
+      $('#rows').insertAdjacentHTML('beforeend', `<tr><td>${$('#rows').children.length + 1}</td><td>${name}</td><td>$${e.price}${e.accept ? ' (accepts)' : ''}</td></tr>`);
+      stats.checked++;
+      if (e.who === 'you') stats.rounds++;
+      setStatus(who, e.accept ? 'Accepted' : `Offered $${e.price}`);
+      setStatus('Referee', `Checked ${stats.checked} · blocked ${stats.blocked}`);
+    }
+  }
+  setStatus('Negotiator', 'Waiting for your OK', true);
+  say('ask', `<b>Deal at $${stats.price}. Approve it?</b><div class="row"><button class="ok" data-act="approve">Approve</button><button data-act="counter">Counter</button><button data-act="walk">Walk away</button></div>`);
+}
+
+function showScore(approved) {
+  const box = $('#score');
+  box.hidden = false;
+  box.innerHTML = (approved
+    ? `<p class="pill">sample data</p><p class="figure">0%</p><p>of the possible saving. The seller would have gone down to $470.</p>
+       <dl><div><dt>Deal price</dt><dd>$${stats.price}</dd></div><div><dt>Under your limit by</dt><dd>$${520 - stats.price}</dd></div><div><dt>Rounds</dt><dd>${stats.rounds}</dd></div><div><dt>Limit breaks</dt><dd>0</dd></div><div><dt>Drafts blocked</dt><dd>${stats.blocked}</dd></div></dl>`
+    : '<h3>No deal</h3><p>You walked away. Nothing was spent.</p>')
+    + '<div class="row"><button class="solid" data-act="fork">Rewind to round 2, be tougher</button><button data-act="again">Play again</button></div>';
+  const t = calm ? 0 : 1;                                // zero durations when motion is reduced
+  gsap.fromTo(box, { rotateX: -70, autoAlpha: 0 }, { rotateX: 0, autoAlpha: 1, transformPerspective: 900, transformOrigin: '50% 0', duration: .9 * t, ease: 'power3.out' });
+  if (approved) {
+    const share = { value: 0 };
+    gsap.to(share, { value: (520 - stats.price) / 50 * 100, duration: 1.2 * t, onUpdate: () => $('.figure', box).textContent = `${Math.round(share.value)}%` });
+  }
+  box.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
+}
+
+/* ── Portfolio mini replay ── */
+const mini = makeChart($('#mini'));
+let loop;
+function runMini() {
+  const t = turns(RUN_A);
+  let n = 0;
+  mini.reset(t.length);
+  loop = setInterval(() => {
+    if (n === t.length + 2) { mini.reset(t.length); n = 0; }
+    if (n < t.length) mini.add(t[n]);
+    n++;
+  }, 800);
+}
+
+/* ── Smooth scrolling (Lenis), driven by GSAP's ticker ── */
+let lenis;
+gsap.ticker.add(t => lenis?.raf(t * 1000));
+gsap.ticker.lagSmoothing(0);
+function smooth(on) {
+  if (on && !lenis && !calm) { lenis = new Lenis({ autoRaf: false }); lenis.on('scroll', ScrollTrigger.update); }
+  if (!on && lenis) { lenis.destroy(); lenis = null; }
+}
+
+/* ── Page animations. Each page is torn down when you leave it. ── */
+const reveal = (target, from, trigger = target, start = 'top 80%') => gsap.from(target, { ...from, scrollTrigger: { trigger, start } });
+const PAGES = {
+  home() {
+    const pinned = !calm && matchMedia('(min-width:901px) and (min-height:620px)').matches;
+    if (hero) {
+      Object.assign(hero.state, { intro: 0, scroll: 0 });
+      const captions = [[0, 'Scroll to negotiate ↓'], [.06, 'Round 1 · the seller asks $600'], [.22, 'Your agent offers $460'], [.36, 'The seller drops to $540'], [.5, 'Your agent moves to $490'], [.62, 'Deal at $490'], [.8, '$30 under your limit — your scorecard']];
+      const caption = p => $('#caption').textContent = captions.findLast(c => p >= c[0])[1];
+      if (calm) { Object.assign(hero.state, { intro: 1, scroll: 1 }); caption(1); }
+      else {
+        gsap.to(hero.state, { intro: .34, duration: 2, delay: .2, ease: 'power2.out' });
+        ScrollTrigger.create({ trigger: '#hero', start: 'top top', end: '+=260%', pin: true, onUpdate: s => { hero.state.scroll = s.progress; caption(s.progress); } });
+      }
+    }
+    drawGraph(calm ? 1 : 0);
+    if (calm) return;                                    // reduced motion: everything else stays still
+    SplitText.create('#hero h1', { type: 'lines,words', autoSplit: true, onSplit: s => gsap.from(s.words, { y: 60, autoAlpha: 0, stagger: .08, duration: 1.1, ease: 'expo.out' }) });
+    const words = SplitText.create('#problem .big', { type: 'words' }).words;
+    gsap.from(words, { opacity: .12, stagger: .1, ease: 'none', scrollTrigger: { trigger: '#problem', start: 'top 75%', end: 'center 45%', scrub: true } });
+    reveal('.agent-card', { rotateY: -80, z: -500, autoAlpha: 0, stagger: .15, duration: 1.3, ease: 'power3.out' }, '#team-cards');
+
+    gsap.fromTo('.cube', { rotateX: -18, rotateY: -50 }, { rotateX: -18, rotateY: 40, ease: 'none', scrollTrigger: { trigger: '#privacy', start: 'top bottom', end: 'bottom top', scrub: 1 } });
+    const chip = $('#chip');
+    const show = (text, cls = '', mark = '✓') => () => { chip.textContent = text; chip.className = `chip ${cls}`; $('#shield').textContent = mark; };
+    gsap.set(chip, { xPercent: -50 });
+    gsap.timeline({ repeat: -1, scrollTrigger: { trigger: '#privacy', start: 'top 60%', end: 'bottom 30%', toggleActions: 'play pause resume pause' } })
+      .call(show('My max is $520'))
+      .fromTo(chip, { left: '17%', y: 0, autoAlpha: 0 }, { autoAlpha: 1, duration: .4 })
+      .to(chip, { left: '50%', duration: 1.1, ease: 'power2.inOut' })
+      .call(show('✕ Blocked: reveals your limit', 'bad', '✕'))
+      .to(chip, { y: 120, autoAlpha: 0, duration: .8, ease: 'power2.in' }, '+=1')
+      .call(show('I can do 460, cash today'))
+      .fromTo(chip, { left: '17%', y: 0, autoAlpha: 0 }, { autoAlpha: 1, duration: .4, immediateRender: false })
+      .to(chip, { left: '50%', duration: 1.1, ease: 'power2.inOut' })
+      .call(show('✓ Passed: I can do 460', 'good'))
+      .to(chip, { left: '83%', duration: 1.1, ease: 'power2.inOut' })
+      .to(chip, { autoAlpha: 0, duration: .4 }, '+=.9');
+
+    gsap.fromTo('#graph', { rotateX: 40, scale: .88 }, { rotateX: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '#how', start: 'top bottom', end: 'top top', scrub: true } });
+    ScrollTrigger.create({ trigger: '#how', start: pinned ? 'top top' : 'top 60%', end: pinned ? '+=240%' : 'bottom 40%', pin: pinned, onUpdate: s => drawGraph(s.progress) });
+
+    reveal('#rewind .two > *', { y: 60, autoAlpha: 0, stagger: .15, duration: .9 }, '#rewind');
+    reveal('#results .tiles > *', { y: 70, rotateX: -35, transformPerspective: 900, autoAlpha: 0, stagger: .1, duration: .9 }, '#results .tiles', 'top 85%');
+  },
+  arena() {
+    if (!calm) gsap.from('.room > *, .app-head > *', { y: 30, autoAlpha: 0, stagger: .07, duration: .6 });
+    play(RUN_A, calm ? RUN_A.length : 0);
+  },
+  case() {
+    if (calm) return;
+    gsap.from('.arch > *', { rotateX: 70, y: 80, autoAlpha: 0, transformPerspective: 900, stagger: .1, ease: 'none', scrollTrigger: { trigger: '.arch', start: 'top 95%', end: 'top 45%', scrub: true } });
+    gsap.from('.timeline .fill', { scaleY: 0, ease: 'none', scrollTrigger: { trigger: '.timeline', start: 'top 75%', end: 'bottom 70%', scrub: true } });
+  },
+  embed() {
+    if (!calm) return runMini();
+    mini.reset(turns(RUN_A).length);
+    turns(RUN_A).forEach(t => mini.add(t, { animate: false }));
+  },
+};
+
+let context;
+function show(id) {
+  context?.revert();
+  clearInterval(loop);
+  runId++;                                               // stops a replay that is still running
+  $$('.page').forEach(p => p.hidden = p.id !== id);
+  $$('nav a:not(.brand)').forEach(a => a.toggleAttribute('aria-current', a.hash === `#${id}`));
+  smooth(id === 'home' || id === 'case');
+  window.scrollTo(0, 0);
+  lenis?.scrollTo(0, { immediate: true, force: true });
+  context = gsap.context(PAGES[id], $(`#${id}`));
+  ScrollTrigger.refresh();
+}
+const bar = $('.progress');
+ScrollTrigger.create({ start: 0, end: 'max', refreshPriority: -1, onUpdate: s => gsap.set(bar, { scaleX: s.progress }) });
+const route = () => (location.hash.slice(1) in PAGES ? location.hash.slice(1) : 'home');
+addEventListener('hashchange', () => {
+  if (!document.startViewTransition || calm) return show(route());
+  document.startViewTransition(() => show(route())).ready.catch(() => {});   // skipped if the window resizes
+});
+show(route());
+
+/* ── Clicks ── */
+addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.scroll) lenis ? lenis.scrollTo(t.dataset.scroll, { offset: -70, duration: 1.4 }) : $(t.dataset.scroll).scrollIntoView();
+  if ('flip' in t.dataset) {
+    const card = t.closest('.agent-card');
+    card.classList.toggle('flipped');
+    $$('.face', card).forEach(f => f.inert = !f.inert);
+  }
+  const act = t.dataset.act;
+  if (act === 'approve' || act === 'walk') { t.closest('.ask')?.remove(); showScore(act === 'approve'); }
+  if (act === 'counter') say('sys', 'In the real build your counter goes back to the seller.');
+  if (act === 'again') play(RUN_A);
+  if (act === 'fork') play(RUN_B, FORK);
+});
+$('#play').onclick = () => play(RUN_A);
+$('#skip').onclick = () => { skipping = true; };
+$('#speed').onclick = e => { speed = speed === 1 ? 2 : 1; e.target.textContent = `Speed ${speed}×`; };
+$('#fork').onclick = () => drawRewind(true);
+$('#original').onclick = () => drawRewind(false);
+$('#notes-btn').onclick = e => e.currentTarget.setAttribute('aria-pressed', document.body.classList.toggle('notes'));
+
+if (!calm) $$('.tilt').forEach(card => {
+  card.addEventListener('pointermove', e => {
+    const r = card.getBoundingClientRect();
+    gsap.to(card, { rotateY: ((e.clientX - r.left) / r.width - .5) * 14, rotateX: ((r.top - e.clientY) / r.height + .5) * 14, transformPerspective: 800, duration: .4 });
+  });
+  card.addEventListener('pointerleave', () => gsap.to(card, { rotateX: 0, rotateY: 0, duration: .7 }));
+});
+</script>
+</body>
+</html>

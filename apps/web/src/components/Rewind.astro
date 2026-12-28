@@ -1,0 +1,59 @@
+---
+import { replays } from '../data/replays';
+import type { ScorecardEvent, TurnEvent } from '../lib/events';
+import { money } from '../lib/money';
+import Chart from './Chart.astro';
+
+const { main, branch, limit, scenario } = replays.laptop;
+const turnsOf = (events: typeof main) => events.filter((e): e is TurnEvent => e.type === 'turn');
+const original = turnsOf(main);
+const rewound = [...original.slice(0, branch.keep_turns), ...turnsOf(branch.events)];
+const score = (events: typeof main) => events.find((e): e is ScorecardEvent => e.type === 'scorecard')!;
+const describe = (card: ScorecardEvent) =>
+  `deal at ${money(card.deal_price!, scenario.currency)}, ${card.share}% of the possible saving`;
+---
+
+<section class="wrap grid items-center gap-9 py-20 md:py-28 lg:grid-cols-[1fr_1.15fr]" id="rewind">
+  <div>
+    <h2>Rewind any moment</h2>
+    <p class="lead">Every turn is a saved checkpoint. Go back, bargain harder, and compare.</p>
+    <div class="mt-6 flex flex-wrap gap-2.5">
+      <button class="btn btn-solid" data-fork>Rewind and be tougher</button>
+      <button class="btn" data-original>Show original</button>
+    </div>
+    <p
+      class="mt-4 font-semibold"
+      aria-live="polite"
+      data-readout
+      data-original-text={`Original: ${describe(score(main))}.`}
+      data-branch-text={`Tougher branch: ${describe(score(branch.events))}. The original is kept.`}
+    >
+      Original: {describe(score(main))}.
+    </p>
+    <p class="mt-1 text-xs text-muted">Recorded from the real graph with the free test model.</p>
+  </div>
+  <div class="card">
+    <Chart
+      turns={original}
+      branch={rewound}
+      limit={limit}
+      currency={scenario.currency}
+      label="Offers, with a tougher rewound ending"
+    />
+    <p class="mt-2 text-xs text-muted">
+      Blue: your agent · Orange: the other side · Green: deal · Dashed: the rewound branch
+    </p>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('#rewind')!;
+  const readout = section.querySelector<HTMLElement>('[data-readout]')!;
+  const branch = section.querySelector<SVGGElement>('[data-branch]')!;
+  const show = (forked: boolean) => {
+    branch.classList.toggle('hidden', !forked);
+    readout.textContent = forked ? readout.dataset.branchText! : readout.dataset.originalText!;
+  };
+  section.querySelector('[data-fork]')!.addEventListener('click', () => show(true));
+  section.querySelector('[data-original]')!.addEventListener('click', () => show(false));
+</script>

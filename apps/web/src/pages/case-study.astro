@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+
+const sections = [
+  ['problem', 'The problem'],
+  ['architecture', 'Architecture'],
+  ['decisions', 'Hard decisions'],
+  ['langgraph', 'LangGraph'],
+  ['proof', 'Proof'],
+  ['next', 'What is next'],
+];
+const layers = [
+  ['Browser', 'Astro pages, a React room, GSAP and Three.js. Recorded runs play with no server.'],
+  ['API', 'FastAPI streams only public events. One run per room at a time.'],
+  ['Agents', 'LangGraph runs the Scout, Negotiator, Referee and Opponent.'],
+  ['Services', 'Claude through LangChain, and a checkpoint for every turn.'],
+];
+const decisions = [
+  [
+    'Code owns the money',
+    'Each round, code sets a price range and the AI picks inside it. The limit never reaches a model.',
+  ],
+  [
+    'Check before showing',
+    'A message is streamed only after the Referee passes it, so there are no live tokens.',
+  ],
+  ['Split the secrets', 'Every node declares which state it may read. Tests try to pull the secrets out.'],
+];
+const features = [
+  ['Subgraphs', 'Each turn: write, check, redraft once, then a safe template'],
+  ['Private state', 'Node input schemas: the Opponent never receives your keys'],
+  ['interrupt()', 'The pause for your approval, resumed with your answer'],
+  ['Checkpoints', 'Reload a room, or rewind it and fork a new branch'],
+  ['Custom streaming', 'Nodes publish events; graph state never leaves the server'],
+];
+const proof = [
+  'Automated tests run the whole team on a free test model: approval, walking away, counter offers, rewind.',
+  'No model request ever carries your limit, checked by a test that records every context.',
+  'A counter beyond your limit is refused, and a second run on a busy room is rejected.',
+];
+---
+
+<Base title="Parley — how it works" smooth>
+  <main class="wrap grid gap-12 pt-28 pb-28 lg:grid-cols-[180px_1fr]">
+    <aside class="sticky top-24 hidden self-start lg:block">
+      <ul class="space-y-2 text-sm text-muted">
+        {
+          sections.map(([id, label]) => (
+            <li>
+              <a href={`#${id}`}>{label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </aside>
+    <article class="min-w-0">
+      <h1>How Parley works</h1>
+      <p class="lead">What it does, how it is built, and why.</p>
+
+      <h2 class="mt-20 mb-5 text-3xl!" id="problem">The problem</h2>
+      <p>
+        Buying something used, renewing a rent or quoting a rate means bargaining. An AI that bargains for you
+        must be careful with two things: your money and your secrets.
+      </p>
+
+      <h2 class="mt-20 mb-5 text-3xl!" id="architecture">Architecture</h2>
+      <div class="grid gap-3 text-sm [perspective:900px] sm:grid-cols-2 lg:grid-cols-4" data-layers>
+        {
+          layers.map(([name, text]) => (
+            <div class="card" data-layer>
+              <>
+                <h3>{name}</h3>
+                <p>{text}</p>
+              </>
+            </div>
+          ))
+        }
+      </div>
+
+      <h2 class="mt-20 mb-5 text-3xl!" id="decisions">Three hard decisions</h2>
+      <div class="grid gap-4 md:grid-cols-3">
+        {
+          decisions.map(([title, text]) => (
+            <div class="card" data-tile>
+              <>
+                <h3>{title}</h3>
+                <p class="mt-2">{text}</p>
+              </>
+            </div>
+          ))
+        }
+      </div>
+
+      <h2 class="mt-20 mb-5 text-3xl!" id="langgraph">LangGraph features in use</h2>
+      <table class="w-full text-left">
+        <tbody>
+          {
+            features.map(([feature, use]) => (
+              <tr class="border-b border-line align-top">
+                <>
+                  <th class="py-2 pr-4 whitespace-nowrap">{feature}</th>
+                  <td class="py-2">{use}</td>
+                </>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+
+      <h2 class="mt-20 mb-5 text-3xl!" id="proof">Proof so far</h2>
+      <ul class="list-disc space-y-2 pl-5">{proof.map((line) => <li>{line}</li>)}</ul>
+
+      <h2 class="mt-20 mb-5 text-3xl!" id="next">What is next</h2>
+      <ol class="relative space-y-3 pl-7" data-timeline>
+        <span class="absolute top-1 bottom-1 left-1 w-[3px] origin-top bg-deal" data-fill></span>
+        <li>Real Claude runs, with attack tests and measured scores</li>
+        <li>Rate limits and a daily spending cap for a public demo</li>
+        <li>Deploy, then add the card to the portfolio</li>
+      </ol>
+    </article>
+  </main>
+</Base>
+
+<script>
+  import { calm, gsap, tilt } from '../lib/motion';
+
+  tilt('[data-tile]');
+  if (!calm()) {
+    gsap.from('[data-layer]', {
+      rotateX: 70,
+      y: 80,
+      autoAlpha: 0,
+      transformPerspective: 900,
+      stagger: 0.1,
+      ease: 'none',
+      scrollTrigger: { trigger: '[data-layers]', start: 'top 95%', end: 'top 45%', scrub: true },
+    });
+    gsap.from('[data-fill]', {
+      scaleY: 0,
+      ease: 'none',
+      scrollTrigger: { trigger: '[data-timeline]', start: 'top 85%', end: 'bottom 70%', scrub: true },
+    });
+  }
+</script>

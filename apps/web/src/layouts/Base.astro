@@ -1,0 +1,42 @@
+---
+import '@fontsource-variable/fraunces/opsz.css'; // the optical-size axis gives headlines their display cut
+import '@fontsource-variable/instrument-sans';
+import '@fontsource-variable/jetbrains-mono';
+import Nav from '../components/Nav.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  nav?: boolean;
+  smooth?: boolean; // Lenis smooth scrolling: story pages only, never the negotiation room
+}
+const {
+  title,
+  description = 'A team of AI agents that researches a fair price, negotiates for you and never spends past your limit.',
+  nav = true,
+  smooth = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+  </head>
+  <body data-smooth={smooth ? '' : undefined}>
+    {nav && <div class="progress" aria-hidden="true" />}
+    {nav && <Nav />}
+    <slot />
+    <script>
+      import { startSmoothScroll, trackProgress } from '../lib/motion';
+
+      if (document.body.hasAttribute('data-smooth')) startSmoothScroll();
+      trackProgress();
+    </script>
+  </body>
+</html>

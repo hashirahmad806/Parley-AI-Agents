@@ -1,0 +1,105 @@
+---
+import { replays } from '../data/replays';
+import type { TurnEvent } from '../lib/events';
+import Chart from './Chart.astro';
+
+const { main, limit, scenario } = replays.laptop;
+const turns = main.filter((e): e is TurnEvent => e.type === 'turn');
+---
+
+<section class="hero" id="hero" data-story={JSON.stringify({ turns, limit, currency: scenario.currency })}>
+  <div class="hero-layer" data-stage>
+    <Chart
+      turns={turns}
+      limit={limit}
+      currency={scenario.currency}
+      label="Offers from both sides meet at a deal"
+      class="absolute! top-1/3 right-[4%] hidden! w-1/2 data-fallback:block!"
+    />
+  </div>
+  <div class="hero-layer pointer-events-none" data-labels aria-hidden="true"></div>
+  <div
+    class="wrap pointer-events-none relative w-full *:pointer-events-auto *:max-w-[560px] max-md:self-start max-md:pt-24"
+  >
+    <p class="pill">A team of AI agents that negotiates for you</p>
+    <h1 data-headline>Bargain hard.<br />Stay honest.</h1>
+    <p class="lead">Parley researches a fair price, bargains for you, and never spends past your limit.</p>
+    <div class="mt-6 flex flex-wrap gap-2.5">
+      <a class="btn btn-solid" href="/arena">Watch a negotiation</a>
+      <a class="btn" href="#team">Meet the team</a>
+    </div>
+  </div>
+  <p
+    class="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-ink px-4 py-2 font-mono text-xs font-semibold whitespace-nowrap text-white"
+    data-caption
+  >
+    Scroll to negotiate ↓
+  </p>
+</section>
+
+<script>
+  import type { TurnEvent } from '../lib/events';
+  import { money } from '../lib/money';
+  import { calm, gsap, ScrollTrigger, SplitText } from '../lib/motion';
+
+  const hero = document.querySelector<HTMLElement>('#hero')!;
+  const part = (name: string) => hero.querySelector<HTMLElement>(`[data-${name}]`)!;
+  const story: { turns: TurnEvent[]; limit: number; currency: string } = JSON.parse(hero.dataset.story!);
+  const say = (cents: number) => money(cents, story.currency);
+
+  // Captions come from the recorded turns, so they can never disagree with the chart.
+  const priced = story.turns.filter((t) => t.price !== null);
+  const lines = priced.map((t) => {
+    const price = say(t.price!);
+    if (t.action === 'accept') return `Deal at ${price}`;
+    if (t.action === 'listing') return `The seller asks ${price}`;
+    return t.speaker === 'you' ? `Your agent offers ${price}` : `The seller moves to ${price}`;
+  });
+  const deal = priced.at(-1)!.price!;
+  const captions = ['Scroll to negotiate ↓', ...lines, `${say(story.limit - deal)} under your limit`];
+  const setCaption = (progress: number) => {
+    const i =
+      progress < 0.04
+        ? 0
+        : progress > 0.78
+          ? captions.length - 1
+          : 1 + Math.floor((progress / 0.66) * lines.length);
+    part('caption').textContent = captions[Math.min(i, captions.length - 1)]!;
+  };
+
+  if (!calm()) {
+    SplitText.create(part('headline'), {
+      type: 'lines,words',
+      autoSplit: true,
+      onSplit: (split) =>
+        gsap.from(split.words, { y: 60, autoAlpha: 0, stagger: 0.08, duration: 1.1, ease: 'expo.out' }),
+    });
+  }
+
+  try {
+    const [THREE, { buildScene }] = await Promise.all([import('three'), import('../lib/hero3d')]);
+    const state = buildScene(THREE, part('stage'), part('labels'), story);
+    if (calm()) {
+      Object.assign(state, { intro: 1, scroll: 1 });
+      setCaption(1);
+    } else {
+      gsap.to(state, { intro: 0.3, duration: 2, delay: 0.2, ease: 'power2.out' });
+      ScrollTrigger.create({
+        trigger: hero,
+        start: 'top top',
+        end: '+=260%',
+        pin: true,
+        refreshPriority: 2,
+        onUpdate: (self) => {
+          state.scroll = self.progress;
+          setCaption(self.progress);
+        },
+      });
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    }
+  } catch (error) {
+    console.warn('3D is not available, showing the flat chart', error);
+    part('stage').querySelector('svg')!.setAttribute('data-fallback', '');
+  }
+</script>

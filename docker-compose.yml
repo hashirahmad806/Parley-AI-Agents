@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: parley
+      POSTGRES_PASSWORD: parley # local development only
+      POSTGRES_DB: parley
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+volumes:
+  db:

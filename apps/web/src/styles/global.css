@@ -1,0 +1,257 @@
+@import 'tailwindcss';
+@import 'lenis/dist/lenis.css';
+
+@theme {
+  --color-paper: #f7f5f0;
+  --color-card: #ffffff;
+  --color-ink: #151822;
+  --color-muted: #575d6e;
+  --color-line: #e4e0d6;
+  --color-you: #2f4bd8;
+  --color-them: #c2410c;
+  --color-deal: #047857;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', Consolas, monospace;
+}
+
+/* The browser animates page changes. */
+@view-transition {
+  navigation: auto;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-semibold tracking-tight;
+    line-height: 1.1;
+  }
+  h1 {
+    font-size: clamp(42px, 6.4vw, 82px);
+  }
+  h2 {
+    font-size: clamp(30px, 4vw, 48px);
+  }
+  h3 {
+    @apply text-xl;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-you);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto max-w-[1160px] px-6;
+  }
+  .lead {
+    @apply mt-3.5 max-w-[52ch] text-muted;
+    font-size: clamp(17px, 1.5vw, 20px);
+  }
+  .card {
+    @apply min-w-0 rounded-2xl border border-line bg-card p-5;
+  }
+  .btn {
+    @apply inline-block cursor-pointer rounded-xl border border-ink px-4 py-2.5 text-[15px] font-semibold disabled:cursor-default disabled:opacity-40;
+  }
+  .btn-solid {
+    @apply bg-ink text-white;
+  }
+  .btn-ok {
+    @apply border-deal bg-deal text-white;
+  }
+  .pill {
+    @apply inline-block rounded-full border border-line px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wide text-muted uppercase;
+  }
+}
+
+.progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  height: 3px;
+  background: var(--color-deal);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Price charts */
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 5;
+}
+.c-grid {
+  stroke: var(--color-line);
+}
+.c-text {
+  font: 11px var(--font-sans);
+  fill: var(--color-muted);
+}
+.c-limit {
+  stroke: var(--color-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.c-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.c-you {
+  stroke: var(--color-you);
+}
+.c-them {
+  stroke: var(--color-them);
+}
+.c-branch {
+  stroke-dasharray: 6 5;
+}
+.c-dot {
+  stroke: #fff;
+  stroke-width: 2;
+}
+.c-you-fill {
+  fill: var(--color-you);
+}
+.c-them-fill {
+  fill: var(--color-them);
+}
+.c-deal-fill {
+  fill: var(--color-deal);
+}
+
+/* Hero: 3D stage and its labels */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100vh;
+  min-height: 640px;
+  overflow: hidden;
+}
+.hero-layer {
+  position: absolute;
+  inset: 0;
+}
+.hero-layer canvas {
+  display: block;
+}
+.tag3d {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-card);
+  padding: 2px 8px;
+  font: 600 12px var(--font-mono);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.tag-deal {
+  border-color: var(--color-deal);
+  background: var(--color-deal);
+  color: #fff;
+  font-size: 14px;
+}
+
+/* Team: cards that flip in 3D */
+.flip {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.flipped .flip {
+  transform: rotateY(180deg);
+}
+.face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+.face-back {
+  transform: rotateY(180deg);
+}
+
+/* Private data: two turning cubes */
+.cube {
+  --size: clamp(88px, 14vw, 160px);
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  margin: 0 auto 28px;
+  transform-style: preserve-3d;
+  transform: rotateX(-18deg) rotateY(-30deg);
+}
+.cube > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  border: 2px solid;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.05);
+  font: 600 14px var(--font-mono);
+  text-align: center;
+  white-space: pre-line;
+  backface-visibility: hidden;
+}
+.cube > span:nth-child(1) {
+  transform: translateZ(calc(var(--size) / 2));
+}
+.cube > span:nth-child(2) {
+  transform: rotateY(180deg) translateZ(calc(var(--size) / 2));
+}
+.cube > span:nth-child(3) {
+  transform: rotateY(90deg) translateZ(calc(var(--size) / 2));
+}
+.cube > span:nth-child(4) {
+  transform: rotateY(-90deg) translateZ(calc(var(--size) / 2));
+}
+.cube > span:nth-child(5) {
+  transform: rotateX(90deg) translateZ(calc(var(--size) / 2));
+}
+.cube > span:nth-child(6) {
+  transform: rotateX(-90deg) translateZ(calc(var(--size) / 2));
+}
+
+/* The LangGraph diagram */
+.g-edge {
+  fill: none;
+  stroke: #cfc9b8;
+  stroke-width: 2.5;
+}
+.g-node rect {
+  fill: var(--color-card);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  transition: fill 0.25s;
+}
+.g-node text {
+  text-anchor: middle;
+  font: 600 13px var(--font-sans);
+  fill: var(--color-ink);
+}
+.g-node.lit rect {
+  fill: var(--color-ink);
+}
+.g-node.lit text {
+  fill: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip,
+  .tag3d,
+  .g-node rect {
+    transition: none;
+  }
+}

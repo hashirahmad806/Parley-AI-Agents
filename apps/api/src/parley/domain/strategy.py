@@ -1,0 +1,38 @@
+"""Code decides how far each side may go in a round; a brain picks a price inside that range."""
+
+from math import ceil, floor
+
+from parley.domain.types import Side, Style
+
+MAX_ROUNDS = 8
+# Time-based concession: beta < 1 holds firm until late, beta > 1 gives way early.
+BETA: dict[Style, float] = {"tough": 0.5, "steady": 1.0, "friendly": 2.0, "eager": 4.0}
+
+
+def _snap(value: float, step: int, *, down: bool) -> int:
+    return (floor(value / step) if down else ceil(value / step)) * step
+
+
+def buyer_opening(limit: int, anchor: int, step: int, target: int | None = None) -> int:
+    """Start a little under the anchor price (or at your target), never above your limit."""
+    return _snap(min(target or anchor * 0.98, limit), step, down=True)
+
+
+def price_range(
+    side: Side, opening: int, limit: int, round_no: int, style: Style, step: int, last: int | None
+) -> tuple[int, int]:
+    """From your last offer up to (or down to) where the concession curve has reached this round."""
+    curve = opening + (limit - opening) * (round_no / MAX_ROUNDS) ** (1 / BETA[style])
+    if side == "buy":
+        low = opening if last is None else last
+        return low, max(low, _snap(curve, step, down=True))
+    high = opening if last is None else last
+    return min(high, _snap(curve, step, down=False)), high
+
+
+def can_accept(side: Side, standing: int, low: int, high: int) -> bool:
+    return standing <= high if side == "buy" else standing >= low
+
+
+def within_limit(side: Side, price: int, limit: int) -> bool:
+    return price <= limit if side == "buy" else price >= limit

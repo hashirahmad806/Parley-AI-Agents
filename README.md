@@ -1,0 +1,70 @@
+# Parley
+
+A team of AI agents that negotiates for you. It researches a fair price, bargains with the other side, never spends past your limit, and waits for your approval.
+
+```text
+ Browser    Astro pages + the negotiation room (React, GSAP, Three.js)
+    ↕       server-sent events (public data only)
+ API        FastAPI: rooms, approval, rewind
+    ↕
+ Agents     LangGraph: Scout → Negotiator ⇄ Referee ⇄ Opponent → you → scorecard
+    ↕
+ Brains     scripted test model (free) or Claude through LangChain
+```
+
+**Why it is interesting**
+
+- Code sets each round's price range; a model only picks inside it and never sees your limit.
+- Nothing is shown until the Referee passes it.
+- Uses LangGraph subgraphs, per-node input schemas, `interrupt()`, checkpoints and rewind.
+
+## Run it
+
+You need Python 3.12 with [uv](https://docs.astral.sh/uv/), and Node 24 (22.23.4 or newer also works). In two terminals:
+
+```powershell
+cd apps/api; uv run uvicorn --factory parley.api.app:create_app --port 8000
+```
+
+```powershell
+cd apps/web; npm install; npm run dev
+```
+
+Open http://localhost:4321. No API key is needed: the agents use a free, scripted test model.
+
+### Use Claude
+
+Sign in with `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart`, then start the server with `PARLEY_BRAINS=claude`. Settings are listed in [.env.example](.env.example); load them with `uv run --env-file ../../.env uvicorn ...`.
+
+The Claude path is tested offline (request shape, privacy, refusals) but has not yet run against the live API. The default model, `claude-opus-5-6`, needs 30-day data retention on the account.
+
+### Keep rooms in Postgres (optional)
+
+`docker compose up -d db`, then set `DATABASE_URL`. This path has not been run yet.
+
+## Check it
+
+```powershell
+cd apps/api; uv run pytest; uv run ruff check; uv run pyright
+```
+
+```powershell
+cd apps/web; npm test; npm run check; npm run build
+```
+
+`npm run types` rebuilds the TypeScript types from the API. `uv run python -m parley.record ../web/src/data/replays.json` re-records the demo runs the website plays without a server.
+
+## Where things are
+
+| Path | What is in it |
+|---|---|
+| `apps/api/src/parley/domain/` | Negotiation rules in plain Python |
+| `apps/api/src/parley/agents/` | What each agent is asked, and its Claude prompt |
+| `apps/api/src/parley/graph/` | The LangGraph |
+| `apps/api/src/parley/api/` | FastAPI routes and public events |
+| `apps/web/src/` | The website |
+| `docs/` | Design and decision records |
+
+## Not done yet
+
+Live Claude runs and measured scores, rate limits and a spending cap, deployment. See [the design](docs/design/parley-design.md).

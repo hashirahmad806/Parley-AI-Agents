@@ -1,0 +1,50 @@
+---
+/** A small looping replay, made to sit inside an <iframe> on a portfolio. */
+import Chart from '../components/Chart.astro';
+import { replays } from '../data/replays';
+import type { TurnEvent } from '../lib/events';
+import Base from '../layouts/Base.astro';
+
+const { main, limit, scenario } = replays.laptop;
+const turns = main.filter((e): e is TurnEvent => e.type === 'turn');
+---
+
+<Base title="Parley — replay" nav={false}>
+  <main class="mx-auto max-w-md p-4">
+    <div class="card" data-mini>
+      <Chart
+        turns={turns}
+        limit={limit}
+        currency={scenario.currency}
+        label="Both sides' offers meeting at a deal"
+      />
+      <h3 class="mt-2">Parley</h3>
+      <p class="text-sm">Agents that negotiate for you and never spend past your limit.</p>
+      <a class="btn btn-solid mt-3 text-sm" href="/" target="_top">Live demo</a>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { calm, gsap } from '../lib/motion';
+
+  if (!calm()) {
+    const marks = [...document.querySelectorAll<SVGElement>('[data-mini] [data-turn]')];
+    const last = Math.max(...marks.map((m) => Number(m.dataset.turn)));
+    const timeline = gsap.timeline({ repeat: -1, repeatDelay: 2 });
+    gsap.set(marks, { autoAlpha: 0 });
+    for (let turn = 0; turn <= last; turn++) {
+      const now = marks.filter((m) => Number(m.dataset.turn) === turn);
+      timeline.to(now, { autoAlpha: 1, duration: 0.3 }, turn * 0.7);
+      const lines = now.filter((m) => m.tagName === 'path');
+      if (lines.length)
+        timeline.fromTo(
+          lines,
+          { strokeDasharray: 1, strokeDashoffset: 1 },
+          { strokeDashoffset: 0, duration: 0.6 },
+          turn * 0.7,
+        );
+    }
+    timeline.set(marks, { autoAlpha: 0 }, '+=2');
+  }
+</script>

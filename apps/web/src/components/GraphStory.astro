@@ -1,0 +1,124 @@
+---
+/** The room graph as a diagram: a dot walks its edges while you scroll. */
+const nodes = [
+  ['open', 70, 170, 'Open room', 100],
+  ['scout', 190, 170, 'Scout', 100],
+  ['you_turn', 330, 80, 'Your turn', 100],
+  ['them_turn', 330, 260, 'Their turn', 100],
+  ['approval', 480, 170, 'Your approval', 112],
+  ['close', 592, 170, 'Score', 80],
+] as const;
+const route = [
+  { d: 'M120 170H140', node: 'scout', state: 'node: scout\nresearch saved\ncheckpoint saved' },
+  {
+    d: 'M240 170C275 170 250 80 280 80',
+    node: 'you_turn',
+    state: 'node: you_turn\nrange: set by code\nreferee: passed',
+  },
+  {
+    d: 'M380 80C440 100 440 240 380 260',
+    node: 'them_turn',
+    state: 'node: them_turn\nsees: public chat only\ncheckpoint saved',
+  },
+  {
+    d: 'M280 260C220 240 220 100 280 80',
+    node: 'you_turn',
+    state: 'node: you_turn\nsubgraph: draft → check\ncheckpoint saved',
+  },
+  {
+    d: 'M380 80C440 100 440 240 380 260',
+    node: 'them_turn',
+    state: 'node: them_turn\naction: accept\ncheckpoint saved',
+  },
+  {
+    d: 'M380 260C440 260 424 215 440 189',
+    node: 'approval',
+    state: 'node: approval\ninterrupt()\nwaiting for you…',
+  },
+  { d: 'M536 170H552', node: 'close', state: 'node: close\nresumed: "approve"\nstatus: agreed ✓' },
+];
+---
+
+<section class="relative flex min-h-screen items-center py-16" id="how">
+  <div class="wrap grid w-full items-end gap-7 lg:grid-cols-[1fr_300px]">
+    <div>
+      <h2>LangGraph, visible</h2>
+      <p class="lead">Keep scrolling to run one negotiation through the graph.</p>
+      <div class="mt-7 [perspective:1100px]">
+        <svg
+          class="w-full origin-bottom"
+          viewBox="0 0 640 340"
+          role="img"
+          aria-label="Graph: open room, scout, your turn and their turn in a loop, your approval, score"
+          data-graph
+        >
+          {route.map((leg) => <path class="g-edge" d={leg.d} data-node={leg.node} data-state={leg.state} />)}
+          {
+            nodes.map(([id, x, y, label, width]) => (
+              <g class="g-node" data-id={id}>
+                <rect x={x - width / 2} y={y - 19} width={width} height="38" rx="19" />
+                <text x={x} y={y + 5}>
+                  {label}
+                </text>
+              </g>
+            ))
+          }
+          <circle r="9" class="fill-deal stroke-white stroke-[3]" data-dot></circle>
+        </svg>
+      </div>
+    </div>
+    <pre
+      class="card min-h-[170px] font-mono text-[13px] leading-loose whitespace-pre-wrap"
+      data-state-panel>node: open_room
+status: starting</pre>
+  </div>
+</section>
+
+<script>
+  import { calm, gsap, ScrollTrigger } from '../lib/motion';
+
+  const section = document.querySelector<HTMLElement>('#how')!;
+  const edges = [...section.querySelectorAll<SVGPathElement>('.g-edge')];
+  const nodes = [...section.querySelectorAll<SVGGElement>('.g-node')];
+  const dot = section.querySelector<SVGCircleElement>('[data-dot]')!;
+  const panel = section.querySelector<HTMLElement>('[data-state-panel]')!;
+  const start = panel.textContent!;
+
+  function draw(progress: number) {
+    const i = Math.min(edges.length - 1, Math.floor(progress * edges.length));
+    const along = Math.min(1, progress * edges.length - i);
+    const at = edges[i]!.getPointAtLength(along * edges[i]!.getTotalLength());
+    dot.setAttribute('cx', String(at.x));
+    dot.setAttribute('cy', String(at.y));
+    const reached = edges[along > 0.85 ? i : i - 1];
+    nodes.forEach((node) =>
+      node.classList.toggle('lit', node.dataset.id === (reached?.dataset.node ?? 'open')),
+    );
+    panel.textContent = reached?.dataset.state ?? start;
+  }
+
+  draw(calm() ? 1 : 0);
+  if (!calm()) {
+    const pin = window.matchMedia('(min-width: 1024px) and (min-height: 620px)').matches;
+    gsap.fromTo(
+      section.querySelector('[data-graph]'),
+      { rotateX: 40, scale: 0.88 },
+      {
+        rotateX: 0,
+        scale: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true },
+      },
+    );
+    ScrollTrigger.create({
+      trigger: section,
+      start: pin ? 'top top' : 'top 60%',
+      end: pin ? '+=240%' : 'bottom 40%',
+      pin,
+      refreshPriority: 1,
+      onUpdate: (self) => draw(self.progress),
+    });
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+  }
+</script>

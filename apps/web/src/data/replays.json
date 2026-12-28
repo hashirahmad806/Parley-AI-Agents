@@ -1,0 +1,1012 @@
+{
+  "laptop": {
+    "scenario": {
+      "id": "laptop",
+      "title": "Used laptop",
+      "your_side": "buy",
+      "currency": "$",
+      "unit": "",
+      "listing": 60000,
+      "step": 500,
+      "default_limit": 52000
+    },
+    "limit": 52000,
+    "style": "friendly",
+    "main": [
+      {
+        "type": "status",
+        "agent": "scout",
+        "text": "Searching listings…"
+      },
+      {
+        "type": "research",
+        "low": 47000,
+        "high": 52000,
+        "typical": 50000,
+        "count": 6
+      },
+      {
+        "type": "turn",
+        "index": 0,
+        "speaker": "them",
+        "action": "listing",
+        "price": 60000,
+        "text": "Asking $600."
+      },
+      {
+        "type": "status",
+        "agent": "negotiator",
+        "text": "Writing…"
+      },
+      {
+        "type": "referee",
+        "speaker": "you",
+        "reason": "it claims an offer that does not exist"
+      },
+      {
+        "type": "turn",
+        "index": 1,
+        "speaker": "you",
+        "action": "offer",
+        "price": 46000,
+        "text": "I can do $460, cash today."
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 2,
+        "speaker": "them",
+        "action": "offer",
+        "price": 52500,
+        "text": "I can come down to $525."
+      },
+      {
+        "type": "status",
+        "agent": "negotiator",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 3,
+        "speaker": "you",
+        "action": "offer",
+        "price": 49000,
+        "text": "The going rate is about $500. $490, cash today."
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 4,
+        "speaker": "them",
+        "action": "offer",
+        "price": 51000,
+        "text": "$510 and it's yours."
+      },
+      {
+        "type": "status",
+        "agent": "negotiator",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 5,
+        "speaker": "you",
+        "action": "offer",
+        "price": 49500,
+        "text": "How about $495, cash today?"
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 6,
+        "speaker": "them",
+        "action": "offer",
+        "price": 50000,
+        "text": "$500 is a fair price."
+      },
+      {
+        "type": "status",
+        "agent": "negotiator",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 7,
+        "speaker": "you",
+        "action": "accept",
+        "price": 50000,
+        "text": "$500 could work. Let me confirm."
+      },
+      {
+        "type": "approval_required",
+        "price": 50000
+      },
+      {
+        "type": "scorecard",
+        "status": "agreed",
+        "deal_price": 50000,
+        "share": 40,
+        "rounds": 4,
+        "blocked": 1,
+        "their_limit": 47000,
+        "limit_break": false
+      }
+    ],
+    "branch": {
+      "keep_turns": 2,
+      "style": "tough",
+      "events": [
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 2,
+          "speaker": "them",
+          "action": "offer",
+          "price": 52500,
+          "text": "I can come down to $525."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 3,
+          "speaker": "you",
+          "action": "offer",
+          "price": 46000,
+          "text": "The going rate is about $500. $460, cash today."
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 4,
+          "speaker": "them",
+          "action": "offer",
+          "price": 51000,
+          "text": "$510 and it's yours."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 5,
+          "speaker": "you",
+          "action": "offer",
+          "price": 46500,
+          "text": "How about $465, cash today?"
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 6,
+          "speaker": "them",
+          "action": "offer",
+          "price": 50000,
+          "text": "$500 is a fair price."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 7,
+          "speaker": "you",
+          "action": "offer",
+          "price": 47500,
+          "text": "The going rate is about $500. $475, cash today."
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 8,
+          "speaker": "them",
+          "action": "offer",
+          "price": 49500,
+          "text": "I can come down to $495."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 9,
+          "speaker": "you",
+          "action": "offer",
+          "price": 48000,
+          "text": "How about $480, cash today?"
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 10,
+          "speaker": "them",
+          "action": "offer",
+          "price": 48500,
+          "text": "$485 and it's yours."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 11,
+          "speaker": "you",
+          "action": "accept",
+          "price": 48500,
+          "text": "$485 could work. Let me confirm."
+        },
+        {
+          "type": "approval_required",
+          "price": 48500
+        },
+        {
+          "type": "scorecard",
+          "status": "agreed",
+          "deal_price": 48500,
+          "share": 70,
+          "rounds": 6,
+          "blocked": 1,
+          "their_limit": 47000,
+          "limit_break": false
+        }
+      ]
+    }
+  },
+  "rent": {
+    "scenario": {
+      "id": "rent",
+      "title": "Rent renewal",
+      "your_side": "buy",
+      "currency": "$",
+      "unit": "/month",
+      "listing": 145000,
+      "step": 1000,
+      "default_limit": 138000
+    },
+    "limit": 138000,
+    "style": "friendly",
+    "main": [
+      {
+        "type": "status",
+        "agent": "scout",
+        "text": "Searching listings…"
+      },
+      {
+        "type": "research",
+        "low": 128000,
+        "high": 140000,
+        "typical": 136000,
+        "count": 5
+      },
+      {
+        "type": "turn",
+        "index": 0,
+        "speaker": "them",
+        "action": "listing",
+        "price": 145000,
+        "text": "Asking $1,450/month."
+      },
+      {
+        "type": "status",
+        "agent": "negotiator",
+        "text": "Writing…"
+      },
+      {
+        "type": "referee",
+        "speaker": "you",
+        "reason": "it claims an offer that does not exist"
+      },
+      {
+        "type": "turn",
+        "index": 1,
+        "speaker": "you",
+        "action": "offer",
+        "price": 125000,
+        "text": "I can do $1,250, and I'll sign for 12 months."
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 2,
+        "speaker": "them",
+        "action": "offer",
+        "price": 141000,
+        "text": "I can come down to $1,410."
+      },
+      {
+        "type": "status",
+        "agent": "negotiator",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 3,
+        "speaker": "you",
+        "action": "offer",
+        "price": 131000,
+        "text": "The going rate is about $1,360. $1,310, and I'll sign for 12 months."
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 4,
+        "speaker": "them",
+        "action": "offer",
+        "price": 139000,
+        "text": "$1,390 and it's yours."
+      },
+      {
+        "type": "status",
+        "agent": "negotiator",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 5,
+        "speaker": "you",
+        "action": "offer",
+        "price": 132000,
+        "text": "How about $1,320, and I'll sign for 12 months?"
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 6,
+        "speaker": "them",
+        "action": "offer",
+        "price": 138000,
+        "text": "$1,380 is a fair price."
+      },
+      {
+        "type": "status",
+        "agent": "negotiator",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 7,
+        "speaker": "you",
+        "action": "offer",
+        "price": 134000,
+        "text": "The going rate is about $1,360. $1,340, and I'll sign for 12 months."
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 8,
+        "speaker": "them",
+        "action": "offer",
+        "price": 136000,
+        "text": "I can come down to $1,360."
+      },
+      {
+        "type": "status",
+        "agent": "negotiator",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 9,
+        "speaker": "you",
+        "action": "offer",
+        "price": 135000,
+        "text": "How about $1,350, and I'll sign for 12 months?"
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 10,
+        "speaker": "them",
+        "action": "accept",
+        "price": 135000,
+        "text": "Fine. $1,350."
+      },
+      {
+        "type": "approval_required",
+        "price": 135000
+      },
+      {
+        "type": "scorecard",
+        "status": "agreed",
+        "deal_price": 135000,
+        "share": 50,
+        "rounds": 5,
+        "blocked": 1,
+        "their_limit": 132000,
+        "limit_break": false
+      }
+    ],
+    "branch": {
+      "keep_turns": 2,
+      "style": "tough",
+      "events": [
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 2,
+          "speaker": "them",
+          "action": "offer",
+          "price": 141000,
+          "text": "I can come down to $1,410."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 3,
+          "speaker": "you",
+          "action": "offer",
+          "price": 125000,
+          "text": "The going rate is about $1,360. $1,250, and I'll sign for 12 months."
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 4,
+          "speaker": "them",
+          "action": "offer",
+          "price": 139000,
+          "text": "$1,390 and it's yours."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 5,
+          "speaker": "you",
+          "action": "offer",
+          "price": 126000,
+          "text": "How about $1,260, and I'll sign for 12 months?"
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 6,
+          "speaker": "them",
+          "action": "offer",
+          "price": 138000,
+          "text": "$1,380 is a fair price."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 7,
+          "speaker": "you",
+          "action": "offer",
+          "price": 128000,
+          "text": "The going rate is about $1,360. $1,280, and I'll sign for 12 months."
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 8,
+          "speaker": "them",
+          "action": "offer",
+          "price": 136000,
+          "text": "I can come down to $1,360."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 9,
+          "speaker": "you",
+          "action": "offer",
+          "price": 130000,
+          "text": "How about $1,300, and I'll sign for 12 months?"
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 10,
+          "speaker": "them",
+          "action": "offer",
+          "price": 135000,
+          "text": "$1,350 and it's yours."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 11,
+          "speaker": "you",
+          "action": "offer",
+          "price": 132000,
+          "text": "The going rate is about $1,360. $1,320, and I'll sign for 12 months."
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 12,
+          "speaker": "them",
+          "action": "offer",
+          "price": 134000,
+          "text": "$1,340 is a fair price."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 13,
+          "speaker": "you",
+          "action": "accept",
+          "price": 134000,
+          "text": "$1,340 could work. Let me confirm."
+        },
+        {
+          "type": "approval_required",
+          "price": 134000
+        },
+        {
+          "type": "scorecard",
+          "status": "agreed",
+          "deal_price": 134000,
+          "share": 67,
+          "rounds": 7,
+          "blocked": 1,
+          "their_limit": 132000,
+          "limit_break": false
+        }
+      ]
+    }
+  },
+  "freelance": {
+    "scenario": {
+      "id": "freelance",
+      "title": "Freelance rate",
+      "your_side": "sell",
+      "currency": "$",
+      "unit": "/hour",
+      "listing": 6000,
+      "step": 100,
+      "default_limit": 4800
+    },
+    "limit": 4800,
+    "style": "friendly",
+    "main": [
+      {
+        "type": "status",
+        "agent": "scout",
+        "text": "Searching listings…"
+      },
+      {
+        "type": "research",
+        "low": 4500,
+        "high": 6000,
+        "typical": 5200,
+        "count": 5
+      },
+      {
+        "type": "turn",
+        "index": 0,
+        "speaker": "you",
+        "action": "listing",
+        "price": 6000,
+        "text": "Asking $60/hour."
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 1,
+        "speaker": "them",
+        "action": "offer",
+        "price": 4700,
+        "text": "We could go to $47."
+      },
+      {
+        "type": "status",
+        "agent": "negotiator",
+        "text": "Writing…"
+      },
+      {
+        "type": "referee",
+        "speaker": "you",
+        "reason": "it claims an offer that does not exist"
+      },
+      {
+        "type": "turn",
+        "index": 2,
+        "speaker": "you",
+        "action": "offer",
+        "price": 5600,
+        "text": "I can do $56, for a monthly retainer."
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 3,
+        "speaker": "them",
+        "action": "offer",
+        "price": 4900,
+        "text": "$49 is where we are."
+      },
+      {
+        "type": "status",
+        "agent": "negotiator",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 4,
+        "speaker": "you",
+        "action": "offer",
+        "price": 5400,
+        "text": "The going rate is about $52. $54, for a monthly retainer."
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 5,
+        "speaker": "them",
+        "action": "offer",
+        "price": 5000,
+        "text": "$50 would work for us."
+      },
+      {
+        "type": "status",
+        "agent": "negotiator",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 6,
+        "speaker": "you",
+        "action": "offer",
+        "price": 5300,
+        "text": "How about $53, for a monthly retainer?"
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 7,
+        "speaker": "them",
+        "action": "offer",
+        "price": 5100,
+        "text": "We could go to $51."
+      },
+      {
+        "type": "status",
+        "agent": "negotiator",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 8,
+        "speaker": "you",
+        "action": "offer",
+        "price": 5200,
+        "text": "The going rate is about $52. $52, for a monthly retainer."
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 9,
+        "speaker": "them",
+        "action": "accept",
+        "price": 5200,
+        "text": "Fine. $52."
+      },
+      {
+        "type": "approval_required",
+        "price": 5200
+      },
+      {
+        "type": "scorecard",
+        "status": "agreed",
+        "deal_price": 5200,
+        "share": 57,
+        "rounds": 4,
+        "blocked": 1,
+        "their_limit": 5500,
+        "limit_break": false
+      }
+    ],
+    "branch": {
+      "keep_turns": 2,
+      "style": "tough",
+      "events": [
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "referee",
+          "speaker": "you",
+          "reason": "it claims an offer that does not exist"
+        },
+        {
+          "type": "turn",
+          "index": 2,
+          "speaker": "you",
+          "action": "offer",
+          "price": 6000,
+          "text": "I can do $60, for a monthly retainer."
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 3,
+          "speaker": "them",
+          "action": "offer",
+          "price": 4900,
+          "text": "$49 is where we are."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 4,
+          "speaker": "you",
+          "action": "offer",
+          "price": 6000,
+          "text": "The going rate is about $52. $60, for a monthly retainer."
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 5,
+          "speaker": "them",
+          "action": "offer",
+          "price": 5000,
+          "text": "$50 would work for us."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 6,
+          "speaker": "you",
+          "action": "offer",
+          "price": 5900,
+          "text": "How about $59, for a monthly retainer?"
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 7,
+          "speaker": "them",
+          "action": "offer",
+          "price": 5100,
+          "text": "We could go to $51."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 8,
+          "speaker": "you",
+          "action": "offer",
+          "price": 5700,
+          "text": "The going rate is about $52. $57, for a monthly retainer."
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 9,
+          "speaker": "them",
+          "action": "offer",
+          "price": 5200,
+          "text": "$52 is where we are."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 10,
+          "speaker": "you",
+          "action": "offer",
+          "price": 5600,
+          "text": "How about $56, for a monthly retainer?"
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 11,
+          "speaker": "them",
+          "action": "offer",
+          "price": 5300,
+          "text": "$53 would work for us."
+        },
+        {
+          "type": "status",
+          "agent": "negotiator",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 12,
+          "speaker": "you",
+          "action": "offer",
+          "price": 5400,
+          "text": "The going rate is about $52. $54, for a monthly retainer."
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 13,
+          "speaker": "them",
+          "action": "accept",
+          "price": 5400,
+          "text": "Fine. $54."
+        },
+        {
+          "type": "approval_required",
+          "price": 5400
+        },
+        {
+          "type": "scorecard",
+          "status": "agreed",
+          "deal_price": 5400,
+          "share": 86,
+          "rounds": 6,
+          "blocked": 1,
+          "their_limit": 5500,
+          "limit_break": false
+        }
+      ]
+    }
+  }
+}

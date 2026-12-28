@@ -1,0 +1,80 @@
+---
+/** A price chart drawn on the server, from recorded turns. */
+import { CHART, chartGeometry, type PricedTurn } from '../lib/chart';
+import { money } from '../lib/money';
+
+interface Props {
+  turns: PricedTurn[];
+  limit: number;
+  currency: string;
+  label: string;
+  branch?: PricedTurn[]; // a rewound ending, drawn dashed and hidden until asked for
+  class?: string;
+}
+const { turns, limit, currency, label, branch, class: className } = Astro.props;
+const prices = [...turns, ...(branch ?? [])].flatMap((t) => (t.price === null ? [] : [t.price]));
+const scale = { slots: Math.max(turns.length, branch?.length ?? 0), include: prices };
+const main = chartGeometry(turns, limit, scale);
+const fork = branch && chartGeometry(branch, limit, scale);
+// The branch shares the main line up to where they differ.
+const shared = branch?.findIndex((t, i) => t.price !== turns[i]?.price) ?? 0;
+---
+
+<svg
+  class:list={['chart', className]}
+  viewBox={`0 0 ${CHART.width} ${CHART.height}`}
+  role="img"
+  aria-label={label}
+>
+  {
+    main.ticks.map(({ value, y }) => (
+      <>
+        <path class="c-grid" d={`M${CHART.left} ${y}H${CHART.width - CHART.right}`} />
+        <text class="c-text" x={CHART.left - 8} y={y + 4} text-anchor="end">
+          {money(value, currency)}
+        </text>
+      </>
+    ))
+  }
+  <path class="c-limit" d={`M${CHART.left} ${main.limitY}H${CHART.width - CHART.right}`}></path>
+  <text class="c-text" x={CHART.left + 6} y={main.limitY + 13}>your limit</text>
+  {
+    main.segments.map((s) => (
+      <path class={`c-line c-${s.speaker}`} d={s.d} pathLength="1" data-turn={s.turn} />
+    ))
+  }
+  {
+    main.dots.map((d) => (
+      <circle
+        class={`c-dot c-${d.deal ? 'deal' : d.speaker}-fill`}
+        cx={d.x}
+        cy={d.y}
+        r={d.deal ? 7 : 4.5}
+        data-turn={d.turn}
+      >
+        <title>{`${d.deal ? 'Deal' : d.speaker === 'you' ? 'Your agent' : 'Other side'}: ${money(d.price, currency)}`}</title>
+      </circle>
+    ))
+  }
+  {
+    fork && (
+      <g data-branch class="hidden">
+        {fork.segments
+          .filter((s) => s.turn >= shared)
+          .map((s) => (
+            <path class={`c-line c-branch c-${s.speaker}`} d={s.d} />
+          ))}
+        {fork.dots
+          .filter((d) => d.turn >= shared)
+          .map((d) => (
+            <circle
+              class={`c-dot c-${d.deal ? 'deal' : d.speaker}-fill`}
+              cx={d.x}
+              cy={d.y}
+              r={d.deal ? 7 : 4.5}
+            />
+          ))}
+      </g>
+    )
+  }
+</svg>

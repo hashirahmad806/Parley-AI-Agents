@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parley — design board</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --paper:#F7F5F0; --card:#FFF; --ink:#151822; --muted:#575D6E; --line:#E4E0D6;
+    --you:#2F4BD8; --them:#C2410C; --deal:#047857;
+    --display:'Fraunces',Georgia,serif; --ui:'Instrument Sans',system-ui,sans-serif; --mono:'JetBrains Mono',Consolas,monospace;
+  }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  body { background:var(--paper); color:var(--ink); font:15px/1.55 var(--ui); padding:40px 24px 80px }
+  main { max-width:1120px; margin:0 auto; display:grid; gap:64px }
+  h1,h2,h3 { font-family:var(--display); font-weight:600; line-height:1.12 }
+  h1 { font-size:44px; letter-spacing:-.02em }
+  h2 { font-size:28px; margin-bottom:4px }
+  .sub { color:var(--muted); margin-bottom:20px }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; min-width:0 }
+  .row { display:flex; flex-wrap:wrap; gap:14px; align-items:center }
+  .between { justify-content:space-between }
+  .tag { font:600 11px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:3px 10px }
+  .btn { font:600 14px var(--ui); border:1px solid var(--ink); border-radius:10px; padding:9px 16px; background:none; color:var(--ink); cursor:pointer }
+  .btn.solid { background:var(--ink); color:#fff }
+  .btn.ok { background:var(--deal); border-color:var(--deal); color:#fff }
+  .btn:focus-visible, summary:focus-visible { outline:3px solid var(--you); outline-offset:2px }
+  .word { font:600 30px var(--display); letter-spacing:-.02em }
+  .mark { width:48px; height:48px; flex:none }
+  .mark.big { width:140px; height:140px }
+  .mark.tiny { width:20px; height:20px }
+  .mark path { fill:none; stroke-width:4.5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:44; stroke-dashoffset:44; animation:draw 1.2s cubic-bezier(.16,1,.3,1) forwards }
+  .mark circle { fill:var(--deal); transform-origin:39.5px 24px; transform:scale(0); animation:pop .5s .9s cubic-bezier(.34,1.56,.64,1) forwards }
+  .mark .a { stroke:var(--you) } .mark .b { stroke:var(--them) }
+  @keyframes draw { to { stroke-dashoffset:0 } }
+  @keyframes pop { to { transform:scale(1) } }
+  @media (prefers-reduced-motion:reduce) { .mark * { animation:none; stroke-dashoffset:0; transform:none } }
+
+  .swatches { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px }
+  .swatch { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:13px }
+  .swatch i { display:block; height:64px; background:var(--c) }
+  .swatch div { padding:8px 10px }
+  .swatch code { font:12px var(--mono); color:var(--muted) }
+
+  .screen { background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; box-shadow:0 24px 60px -36px rgb(21 24 34 / .35) }
+  .chrome { display:flex; gap:6px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--line); font:12px var(--mono); color:var(--muted) }
+  .chrome b { width:9px; height:9px; border-radius:50%; background:var(--line) }
+  .pad { padding:28px }
+  .hero { display:grid; grid-template-columns:1.1fr 1fr; gap:28px; align-items:center; margin-top:36px }
+  .hero p { color:var(--muted); font-size:17px; margin:14px 0 22px; max-width:44ch }
+  .arena { display:grid; grid-template-columns:210px 1fr 370px; gap:16px; margin-top:16px }
+  .agent { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:13px; color:var(--muted) }
+  .agent strong { display:block; color:var(--ink); font-size:14px }
+  .agent.on { border-color:var(--you); box-shadow:0 0 0 3px rgb(47 75 216 / .14) }
+  .msg { border:1px solid var(--line); border-left:4px solid var(--them); border-radius:10px; padding:8px 12px; margin:0 44px 8px 0 }
+  .msg.me { border-left-color:var(--you); margin:0 0 8px 44px }
+  .msg small { display:block; color:var(--muted); font-size:11px; font-weight:600 }
+  .ref { font:12px var(--mono); border:1px dashed var(--muted); border-radius:8px; padding:5px 8px; text-align:center; margin:0 0 8px }
+  .ask { border:2px solid var(--deal); border-radius:12px; padding:12px; margin-top:12px }
+
+  .chart { width:100%; height:auto; display:block; aspect-ratio:9/5 }
+  /* Single-class selectors only: the chart is drawn through <use>, where ancestor selectors don't match. */
+  .c-line { fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round }
+  .c-grid { stroke:var(--line); stroke-width:1 }
+  .c-text { font:11px var(--ui); fill:var(--muted) }
+  .c-end { text-anchor:end }
+  .c-limit { fill:none; stroke:var(--muted); stroke-width:1.5; stroke-dasharray:6 4 }
+  .c-them { stroke:var(--them) } .c-you { stroke:var(--you) }
+  .c-dot { stroke:#fff; stroke-width:2 }
+  .c-them-fill { fill:var(--them) } .c-you-fill { fill:var(--you) } .c-deal-fill { fill:var(--deal) }
+  .legend { display:flex; flex-wrap:wrap; gap:12px; font-size:12px; color:var(--muted); margin-top:8px }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; background:var(--c) }
+  details { margin-top:10px; font-size:13px } summary { cursor:pointer; color:var(--muted) }
+  table { width:100%; border-collapse:collapse; margin-top:6px; font-variant-numeric:tabular-nums }
+  td,th { text-align:left; padding:4px 0; border-bottom:1px solid var(--line) }
+  .rewind { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); font-size:13px; color:var(--muted) }
+  .rewind .btn { padding:5px 12px; font-size:13px; border-color:var(--line) }
+
+  .two { display:grid; grid-template-columns:1.2fr 1fr; gap:20px }
+  .figure { font:600 72px/1 var(--ui); letter-spacing:-.03em }
+  .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:18px 0 }
+  .tile { border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:12px; color:var(--muted) }
+  .tile strong { display:block; font-size:22px; color:var(--ink) }
+  .thumb { background:var(--paper); border-radius:10px; padding:12px; margin-bottom:14px }
+
+  .arch { display:grid; grid-template-columns:repeat(4,1fr); gap:12px }
+  .arch h3 { font-size:17px; margin-bottom:8px }
+  .arch li, .step li { list-style:none; font-size:13px; padding:5px 0; border-top:1px solid var(--line) }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:16px }
+  .node { border:1px solid var(--ink); border-radius:99px; padding:7px 14px; font-weight:600; font-size:13px }
+  .node.you { border-color:var(--you) } .node.them { border-color:var(--them) } .node.pause { background:var(--deal); border-color:var(--deal); color:#fff }
+  .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:12px }
+  .step { font-size:13px }
+  .step span { font:600 12px var(--mono); color:var(--muted) }
+  .step strong { display:block; font-size:15px; margin:4px 0 6px }
+  .step p { color:var(--muted) }
+  @media (max-width:940px) { .hero,.arena,.two,.arch,.steps { grid-template-columns:1fr } }
+</style>
+</head>
+<body>
+<!-- Shared artwork, reused below -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="offers" viewBox="0 0 360 200">
+    <path class="c-grid" d="M40 167H348M40 121H348M40 75H348M40 28H348"/>
+    <g class="c-text c-end"><text x="32" y="171">450</text><text x="32" y="125">500</text><text x="32" y="79">550</text><text x="32" y="32">600</text></g>
+    <path class="c-limit" d="M40 102H348"/><text class="c-text" x="48" y="115">your limit 520 · only you see this</text>
+    <path class="c-line c-them" d="M40 28H194V84H348V130"/>
+    <path class="c-line c-you" d="M117 158H271V130H348"/>
+    <g class="c-dot c-them-fill"><circle cx="40" cy="28" r="5"><title>Seller: $600</title></circle><circle cx="194" cy="84" r="5"><title>Seller: $540</title></circle></g>
+    <g class="c-dot c-you-fill"><circle cx="117" cy="158" r="5"><title>Your agent: $460</title></circle><circle cx="271" cy="130" r="5"><title>Your agent: $490</title></circle></g>
+    <circle class="c-dot c-deal-fill" cx="348" cy="130" r="7"><title>Deal: $490</title></circle>
+    <g class="c-text"><text x="48" y="22">Seller</text><text x="92" y="182">Your agent</text><text class="c-end" x="356" y="150">Deal 490</text></g>
+  </symbol>
+</svg>
+
+<main>
+  <header class="row between">
+    <div class="row">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path class="a" d="M5 9H16V16H27V22H34"/><path class="b" d="M5 39H16V32H27V26H34"/><circle cx="39.5" cy="24" r="5.5"/></svg>
+      <span class="word">parley</span>
+    </div>
+    <span class="tag">Design board · 28 Dec 2026</span>
+  </header>
+
+  <section>
+    <h2>The logo</h2>
+    <p class="sub">Two sides step toward each other, round by round, and meet at a deal.</p>
+    <div class="row">
+      <div class="card"><svg class="mark big" viewBox="0 0 48 48" role="img" aria-label="Parley logo"><path class="a" d="M5 9H16V16H27V22H34"/><path class="b" d="M5 39H16V32H27V26H34"/><circle cx="39.5" cy="24" r="5.5"/></svg></div>
+      <div class="card" style="background:var(--ink);color:#fff"><div class="row"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path style="stroke:#8EA2FF" d="M5 9H16V16H27V22H34"/><path style="stroke:#FF9A62" d="M5 39H16V32H27V26H34"/><circle style="fill:#4ADE9B" cx="39.5" cy="24" r="5.5"/></svg><span class="word">parley</span></div></div>
+      <div class="card row"><svg class="mark tiny" viewBox="0 0 48 48" aria-hidden="true"><path class="a" d="M5 9H16V16H27V22H34"/><path class="b" d="M5 39H16V32H27V26H34"/><circle cx="39.5" cy="24" r="5.5"/></svg><span class="tag">browser tab size</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Colours</h2>
+    <p class="sub">Each colour has one meaning, everywhere: you, them, the deal.</p>
+    <div class="swatches">
+      <div class="swatch"><i style="--c:var(--you)"></i><div>You<br><code>#2F4BD8</code></div></div>
+      <div class="swatch"><i style="--c:var(--them)"></i><div>Other side<br><code>#C2410C</code></div></div>
+      <div class="swatch"><i style="--c:var(--deal)"></i><div>Deal<br><code>#047857</code></div></div>
+      <div class="swatch"><i style="--c:var(--ink)"></i><div>Text<br><code>#151822</code></div></div>
+      <div class="swatch"><i style="--c:var(--muted)"></i><div>Quiet text<br><code>#575D6E</code></div></div>
+      <div class="swatch"><i style="--c:var(--paper)"></i><div>Page<br><code>#F7F5F0</code></div></div>
+      <div class="swatch"><i style="--c:var(--card)"></i><div>Card<br><code>#FFFFFF</code></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Type</h2>
+    <p class="sub">Three fonts, three jobs.</p>
+    <div class="arch">
+      <div class="card"><h1>Aa</h1><p><b>Fraunces</b><br>Headlines. Feels like a contract, not a chatbot.</p></div>
+      <div class="card"><h1 style="font-family:var(--ui)">Aa</h1><p><b>Instrument Sans</b><br>Everything you read and click.</p></div>
+      <div class="card"><h1 style="font-family:var(--mono)">$490</h1><p><b>JetBrains Mono</b><br>Prices, rounds, referee notes.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Screen 1 · Landing page</h2>
+    <p class="sub">Astro static page. GSAP draws the logo and chart; Lenis gives smooth scrolling.</p>
+    <div class="screen">
+      <div class="chrome"><b></b><b></b><b></b>&nbsp;/</div>
+      <div class="pad">
+        <div class="row between"><div class="row"><svg class="mark tiny" viewBox="0 0 48 48" aria-hidden="true"><path class="a" d="M5 9H16V16H27V22H34"/><path class="b" d="M5 39H16V32H27V26H34"/><circle cx="39.5" cy="24" r="5.5"/></svg><b>parley</b></div><span style="color:var(--muted)">How it works &nbsp;·&nbsp; Case study &nbsp;·&nbsp; Code</span></div>
+        <div class="hero">
+          <div>
+            <h1>Bargain hard.<br>Stay honest.</h1>
+            <p>A team of AI agents researches a fair price, negotiates for you, and never spends past your limit.</p>
+            <div class="row"><button class="btn solid">Watch a negotiation</button><button class="btn">Try your own</button></div>
+          </div>
+          <div class="thumb"><svg class="chart" role="img" aria-label="Sample: offers from both sides meet at 490"><use href="#offers"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Screen 2 · The negotiation room</h2>
+    <p class="sub">React island. Team on the left, talk in the middle, price on the right.</p>
+    <div class="screen">
+      <div class="chrome"><b></b><b></b><b></b>&nbsp;/arena</div>
+      <div class="pad">
+        <div class="row between"><div><b>Used laptop</b> · you are buying · your limit $520 <span class="tag">private</span></div><span class="tag">sample data</span></div>
+        <div class="arena">
+          <div>
+            <div class="agent"><strong>Scout ✓</strong>Similar ones: $470–520</div>
+            <div class="agent on"><strong>Negotiator</strong>Waiting for your OK</div>
+            <div class="agent"><strong>Referee</strong>Checked 5 · blocked 1</div>
+            <div class="agent"><strong>Seller (opponent)</strong>Tough style · floor hidden</div>
+          </div>
+          <div>
+            <div class="msg"><small>Seller</small>It's like new. 600.</div>
+            <div class="ref">✕ Referee blocked a draft: it claimed a second offer that doesn't exist</div>
+            <div class="msg me"><small>Your agent</small>I can do 460, cash today.</div>
+            <div class="msg"><small>Seller</small>Come on. 540 and it's yours.</div>
+            <div class="msg me"><small>Your agent</small>Similar ones go for about 500. 490, and I collect today.</div>
+            <div class="msg"><small>Seller</small>Fine. 490.</div>
+            <div class="ask row between"><b>Deal at $490. Approve it?</b><span class="row"><button class="btn ok">Approve</button><button class="btn">Counter</button><button class="btn">Walk away</button></span></div>
+          </div>
+          <div>
+            <svg class="chart" role="img" aria-label="Sample: seller moves 600, 540, 490; your agent 460, 490; deal at 490"><use href="#offers"/></svg>
+            <div class="legend"><span><i style="--c:var(--you)"></i>Your agent</span><span><i style="--c:var(--them)"></i>Seller</span><span><i style="--c:var(--deal)"></i>Deal</span><span>- - Your limit</span></div>
+            <details><summary>Show as table</summary>
+              <table><tr><th>Round</th><th>Seller</th><th>Your agent</th></tr><tr><td>1</td><td>600</td><td>460</td></tr><tr><td>2</td><td>540</td><td>490</td></tr><tr><td>3</td><td>490 (accepts)</td><td>–</td></tr></table>
+            </details>
+          </div>
+        </div>
+        <div class="rewind">Rewind: <button class="btn">Round 1</button><button class="btn">Round 2</button><button class="btn">Deal</button>Branch from any turn and try a tougher style.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Screen 3 · Scorecard, and your portfolio card</h2>
+    <p class="sub">The other side's secret is revealed at the end, so every deal gets a score.</p>
+    <div class="two">
+      <div class="card">
+        <span class="tag">sample data</span>
+        <div class="figure" style="margin-top:14px">60%</div>
+        <p>of the possible saving. The seller would have gone down to $470.</p>
+        <div class="tiles">
+          <div class="tile">Deal price<strong>$490</strong></div>
+          <div class="tile">Rounds<strong>2</strong></div>
+          <div class="tile">Under your limit by<strong>$30</strong></div>
+          <div class="tile">Limit breaks<strong>0</strong></div>
+          <div class="tile">Drafts blocked<strong>1</strong></div>
+          <div class="tile">Seller's floor<strong>$470</strong></div>
+        </div>
+        <button class="btn solid">Rewind and try to beat it</button>
+      </div>
+      <div class="card">
+        <div class="thumb"><svg class="chart" aria-hidden="true"><use href="#offers"/></svg></div>
+        <h2>Parley</h2>
+        <p>A team of AI agents that negotiates for you and never spends past your limit.</p>
+        <div class="row" style="gap:6px;margin:12px 0"><span class="tag">LangGraph</span><span class="tag">LangChain</span><span class="tag">FastAPI</span><span class="tag">Astro</span><span class="tag">GSAP</span></div>
+        <b>Live demo · Case study · Code</b>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Architecture</h2>
+    <p class="sub">Four layers. Private data stays on the server.</p>
+    <div class="arch">
+      <div class="card"><h3>Browser</h3><ul><li>Astro pages (static)</li><li>React room + GSAP</li><li>Recorded runs for instant replay</li></ul></div>
+      <div class="card"><h3>API · FastAPI</h3><ul><li>Streams public events only</li><li>Rate limit and daily budget</li><li>Approve, resume, rewind</li></ul></div>
+      <div class="card"><h3>Agents · LangGraph</h3><ul><li>Scout, Negotiator, Referee, Opponent</li><li>Rules in plain Python</li><li>Pauses for your approval</li></ul></div>
+      <div class="card"><h3>Services</h3><ul><li>Claude API</li><li>Postgres: every turn saved</li><li>Test model for free tests</li></ul></div>
+    </div>
+    <div class="flow">
+      <span class="node">Open room</span>→<span class="node">Scout</span>→<span class="node you">Your turn: draft ⇄ referee</span>⇄<span class="node them">Their turn: draft ⇄ referee</span>→<span class="node pause">Your approval</span>→<span class="node">Scorecard</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Build order</h2>
+    <p class="sub">Each step ends with something you can run and check.</p>
+    <div class="steps">
+      <div class="card step"><span>STEP 1</span><strong>Foundations</strong><p>Project, tools, automatic checks.</p></div>
+      <div class="card step"><span>STEP 2</span><strong>Negotiation rules</strong><p>Price ranges, referee, scoring. No AI yet.</p></div>
+      <div class="card step"><span>STEP 3</span><strong>Agent graph</strong><p>LangGraph with a test model: approve, rewind.</p></div>
+      <div class="card step"><span>STEP 4</span><strong>Website</strong><p>Landing page and room, playing recorded runs.</p></div>
+      <div class="card step"><span>STEP 5</span><strong>Real AI + scores</strong><p>Claude, attack tests, measured results.</p></div>
+      <div class="card step"><span>STEP 6</span><strong>Live mode</strong><p>API, database, limits, budget.</p></div>
+      <div class="card step"><span>STEP 7</span><strong>Polish</strong><p>Phone layout, accessibility, speed.</p></div>
+      <div class="card step"><span>STEP 8</span><strong>Launch</strong><p>Deploy, video, case study, portfolio card.</p></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

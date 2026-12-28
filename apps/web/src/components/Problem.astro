@@ -1,0 +1,24 @@
+---
+
+---
+
+<section class="wrap py-20 md:py-28" id="problem">
+  <p class="max-w-[22em] font-display font-medium leading-snug" style="font-size: clamp(28px, 3.8vw, 48px)">
+    Say your limit too early and you pay it. Accept the first price and you overpay. Parley sits on your side
+    of the table.
+  </p>
+</section>
+
+<script>
+  import { calm, gsap, SplitText } from '../lib/motion';
+
+  if (!calm()) {
+    const { words } = SplitText.create('#problem p', { type: 'words' });
+    gsap.from(words, {
+      opacity: 0.12,
+      stagger: 0.1,
+      ease: 'none',
+      scrollTrigger: { trigger: '#problem', start: 'top 75%', end: 'center 45%', scrub: true },
+    });
+  }
+</script>
