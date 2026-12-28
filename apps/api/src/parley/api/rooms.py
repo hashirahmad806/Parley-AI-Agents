@@ -1,7 +1,7 @@
 """A room is one LangGraph thread: create it, stream it, decide, rewind."""
 
 from collections import deque
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any
 from uuid import uuid4
 
@@ -27,6 +27,7 @@ from parley.graph.nodes import scorecard
 from parley.graph.state import room_input
 
 Values = dict[str, Any]
+Record = Callable[[RoomView], Awaitable[None]]
 
 
 def scenario_view(scenario_id: str) -> ScenarioView:
@@ -47,8 +48,14 @@ def history(values: Values, pending: bool, finished: bool) -> list[RoomEvent]:
 
 
 class Rooms:
-    def __init__(self, graph: CompiledStateGraph[Any, Any, Any, Any], max_rooms: int = 200):
+    def __init__(
+        self,
+        graph: CompiledStateGraph[Any, Any, Any, Any],
+        max_rooms: int = 200,
+        record: Record | None = None,
+    ):
         self.graph = graph
+        self.record = record
         self.max_rooms = max_rooms
         self.recent: deque[str] = deque()
         self.busy: set[str] = set()
@@ -62,7 +69,12 @@ class Rooms:
         start = room_input(new.scenario_id, new.limit, new.style, new.target)
         await self.graph.aupdate_state(self.config(room_id), start, as_node=START)
         await self._forget_oldest(room_id)
+        await self._record(room_id)
         return room_id
+
+    async def _record(self, room_id: str) -> None:
+        if self.record:
+            await self.record(await self.view(room_id))
 
     async def _forget_oldest(self, newest: str) -> None:
         self.recent.append(newest)
@@ -91,6 +103,7 @@ class Rooms:
         config = self.config(room_id)
         async for chunk in self.graph.astream(payload, config, stream_mode="custom", version="v2"):
             yield room_event.validate_python(chunk["data"])
+        await self._record(room_id)
         values, next_nodes = await self.snapshot(room_id)
         if next_nodes == ("approval",):
             yield ApprovalEvent(type="approval_required", price=values["deal_price"])
@@ -105,5 +118,6 @@ class Rooms:
                 await self.graph.aupdate_state(
                     past.config, {"mandate": past.values["mandate"] | {"style": style}}
                 )
+                await self._record(room_id)
                 return True
         return False

@@ -9,12 +9,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.sse import EventSourceResponse
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.types import Command
 
 from parley.agents.contracts import Brains
+from parley.api.database import open_database
 from parley.api.events import Decision, NewRoom, Rewind, RoomEvent, RoomView, ScenarioView
-from parley.api.rooms import Rooms, scenario_view
+from parley.api.rooms import Record, Rooms, scenario_view
 from parley.domain.scenarios import SCENARIOS
 from parley.domain.strategy import within_limit
 from parley.graph.build import build_graph
@@ -55,19 +55,22 @@ def create_app(
     brains: Brains | None = None,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
     settings: Settings | None = None,
+    record: Record | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     brains = brains or make_brains(settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+        def serve(saver: BaseCheckpointSaver[Any], save: Record | None) -> None:
+            app.state.rooms = Rooms(build_graph(brains, saver), settings.max_rooms, save)
+
         if checkpointer is None and settings.database_url:
-            async with AsyncPostgresSaver.from_conn_string(settings.database_url) as saver:
-                await saver.setup()
-                app.state.rooms = Rooms(build_graph(brains, saver), settings.max_rooms)
+            async with open_database(settings.database_url) as (saver, archive):
+                serve(saver, record or archive.save)
                 yield
         else:
-            app.state.rooms = Rooms(build_graph(brains, checkpointer or InMemorySaver()), settings.max_rooms)
+            serve(checkpointer or InMemorySaver(), record)
             yield
 
     app = FastAPI(title="Parley", lifespan=lifespan)
