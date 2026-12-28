@@ -2,7 +2,7 @@
 
 A team of AI agents that negotiates for you. It researches a fair price, bargains with the other side, never spends past your limit, and waits for your approval.
 
-**[See it live](https://hashirahmad806.github.io/Parley-AI-Agents/)**: the website plays recorded runs of the real agent graph. Negotiating live needs the server, which is not hosted yet.
+**[See it live](https://hashirahmad806.github.io/Parley-AI-Agents/)**: the website plays recorded runs of the real agent graph, each labelled with the model that produced it. Negotiating live needs the server, which is not hosted yet.
 
 ```text
  Browser    Astro pages + the negotiation room (React, GSAP, Three.js)
@@ -11,7 +11,7 @@ A team of AI agents that negotiates for you. It researches a fair price, bargain
     ↕
  Agents     LangGraph: Scout → Negotiator ⇄ Referee ⇄ Opponent → you → scorecard
     ↕
- Brains     scripted test model (free) or Claude through LangChain
+ Brains     scripted test model (free), or Groq or Claude through LangChain
 ```
 
 **Why it is interesting**
@@ -34,6 +34,16 @@ cd apps/web; npm install; npm run dev
 
 Open http://localhost:4321. No API key is needed: the agents use a free, scripted test model.
 
+### Use Groq (free)
+
+Put `GROQ_API_KEY` (from [console.groq.com/keys](https://console.groq.com/keys)) in `.env`, then start the server with `PARLEY_BRAINS=groq`:
+
+```powershell
+cd apps/api; $env:PARLEY_BRAINS='groq'; uv run --env-file ../../.env uvicorn --factory parley.api.app:create_app --port 8000
+```
+
+It runs GPT-OSS 120B for the agents and GPT-OSS 20B for the Referee. The free plan allows about 100 requests a day per model, so calls are spaced out.
+
 ### Use Claude
 
 Sign in with `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart`, then start the server with `PARLEY_BRAINS=claude`. Settings are listed in [.env.example](.env.example); load them with `uv run --env-file ../../.env uvicorn ...`.
@@ -54,7 +64,7 @@ cd apps/api; uv run pytest; uv run ruff check; uv run pyright
 cd apps/web; npm test; npm run check; npm run build
 ```
 
-`npm run types` rebuilds the TypeScript types from the API. `uv run python -m parley.record ../web/src/data/replays.json` re-records the demo runs the website plays without a server.
+`npm run types` rebuilds the TypeScript types from the API. `uv run python -m parley.record ../web/src/data/replays.json` re-records the demo runs the website plays without a server (add `PARLEY_BRAINS=groq` or `claude` to record a real model; name scenarios to redo only those).
 
 ## Publish it
 
@@ -67,7 +77,7 @@ cd apps/web; npm test; npm run check; npm run build
 | Path | What is in it |
 |---|---|
 | `apps/api/src/parley/domain/` | Negotiation rules in plain Python |
-| `apps/api/src/parley/agents/` | What each agent is asked, and its Claude prompt |
+| `apps/api/src/parley/agents/` | What each agent is asked, and its prompt |
 | `apps/api/src/parley/graph/` | The LangGraph |
 | `apps/api/src/parley/api/` | FastAPI routes and public events |
 | `apps/web/src/` | The website |
@@ -75,4 +85,4 @@ cd apps/web; npm test; npm run check; npm run build
 
 ## Not done yet
 
-Live Claude runs and measured scores, rate limits and a spending cap, a hosted server. See [the design](docs/design/parley-design.md).
+Measured scores across many runs, a live Claude run, rate limits and a spending cap, a hosted server. See [the design](docs/design/parley-design.md).

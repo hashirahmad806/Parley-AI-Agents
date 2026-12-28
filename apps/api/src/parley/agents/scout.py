@@ -6,7 +6,7 @@ from typing import Any
 from langchain.agents import create_agent
 from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.messages import HumanMessage
-from langchain_core.tools import tool
+from langchain_core.tools import BaseTool, tool
 from pydantic import BaseModel
 
 from parley.domain.rules import money
@@ -19,13 +19,16 @@ def summarize(prices: list[int], step: int) -> Market:
     return Market(low=min(prices), high=max(prices), typical=typical, count=len(prices))
 
 
+SYSTEM = "Search the listings, then report the low, high and typical price."
+
+
 class MarketOut(BaseModel):
     low: float
     high: float
     typical: float
 
 
-class ClaudeScout:
+class ModelScout:
     """A LangChain agent that searches the comparable listings and reports the range."""
 
     def __init__(self, model: Any):
@@ -39,14 +42,8 @@ class ClaudeScout:
             """Recent comparable listings for this item."""
             return ", ".join(money(price, scenario["currency"]) for price in prices)
 
-        agent = create_agent(
-            self._model,
-            tools=[search_listings],
-            system_prompt="Search the listings, then report the low, high and typical price.",
-            response_format=ProviderStrategy(MarketOut),
-        )
         question = HumanMessage(f"What do similar ones go for: {scenario['title']}?")
-        out: MarketOut = agent.invoke({"messages": [question]})["structured_response"]
+        out = self._report(search_listings, question)
         data = summarize(prices, scenario["step"])
 
         def inside_the_data(value: float) -> int:  # code checks the agent's numbers
@@ -58,3 +55,9 @@ class ClaudeScout:
             typical=inside_the_data(out.typical),
             count=data["count"],
         )
+
+    def _report(self, search: BaseTool, question: HumanMessage) -> MarketOut:
+        agent = create_agent(
+            self._model, tools=[search], system_prompt=SYSTEM, response_format=ProviderStrategy(MarketOut)
+        )
+        return agent.invoke({"messages": [question]})["structured_response"]

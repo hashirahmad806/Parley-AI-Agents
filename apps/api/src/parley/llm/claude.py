@@ -5,9 +5,9 @@ from typing import Any, Literal
 from langchain_anthropic import ChatAnthropic
 
 from parley.agents.contracts import Brains
-from parley.agents.negotiator import ClaudeNegotiator
-from parley.agents.referee import ClaudeJudge
-from parley.agents.scout import ClaudeScout
+from parley.agents.negotiator import ModelNegotiator
+from parley.agents.referee import ModelJudge
+from parley.agents.scout import ModelScout
 
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
 
@@ -27,4 +27,4 @@ def claude_model(model: str, effort: Effort, **options: Any) -> ChatAnthropic:
 
 
 def claude_brains(model: ChatAnthropic) -> Brains:
-    return Brains(scout=ClaudeScout(model), negotiator=ClaudeNegotiator(model), judge=ClaudeJudge(model))
+    return Brains(scout=ModelScout(model), negotiator=ModelNegotiator(model), judge=ModelJudge(model))

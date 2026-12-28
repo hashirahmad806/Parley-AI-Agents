@@ -13,7 +13,7 @@ const layers = [
   ['Browser', 'Astro pages, a React room, GSAP and Three.js. Recorded runs play with no server.'],
   ['API', 'FastAPI streams only public events. One run per room at a time.'],
   ['Agents', 'LangGraph runs the Scout, Negotiator, Referee and Opponent.'],
-  ['Services', 'Claude through LangChain, and a checkpoint for every turn.'],
+  ['Services', 'Claude or Groq through LangChain, and a checkpoint for every turn.'],
 ];
 const decisions = [
   [
@@ -113,9 +113,9 @@ const proof = [
       <h2 class="mt-20 mb-5 text-3xl!" id="next">What is next</h2>
       <ol class="relative space-y-3 pl-7" data-timeline>
         <span class="absolute top-1 bottom-1 left-1 w-[3px] origin-top bg-deal" data-fill></span>
-        <li>Real Claude runs, with attack tests and measured scores</li>
+        <li>Attack tests and measured scores on real models</li>
         <li>Rate limits and a daily spending cap for a public demo</li>
-        <li>Deploy, then add the card to the portfolio</li>
+        <li>Host the server, so visitors can negotiate live</li>
       </ol>
     </article>
   </main>

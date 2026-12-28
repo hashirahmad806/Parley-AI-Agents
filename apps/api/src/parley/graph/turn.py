@@ -6,10 +6,14 @@ from typing import Annotated, Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
+from langgraph.types import RetryPolicy
 
 from parley.agents.contracts import Brains, TurnContext
 from parley.domain.rules import accept_line, check_draft, money
 from parley.domain.types import Draft
+
+# A model can now and then return a reply its provider rejects; asking again usually works.
+RETRY = RetryPolicy(max_attempts=3)
 
 
 class TurnState(TypedDict):
@@ -61,8 +65,8 @@ def build_turn_graph(brains: Brains) -> CompiledStateGraph[Any, Any, Any, Any]:
         return "write" if len(state["blocked"]) < 2 else "template"
 
     graph = StateGraph(TurnState)
-    graph.add_node("write", write)
-    graph.add_node("check", check)
+    graph.add_node("write", write, retry_policy=RETRY)
+    graph.add_node("check", check, retry_policy=RETRY)
     graph.add_node("template", template)
     graph.add_edge(START, "write")
     graph.add_edge("write", "check")

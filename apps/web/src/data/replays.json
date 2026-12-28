@@ -12,6 +12,7 @@
     },
     "limit": 52000,
     "style": "friendly",
+    "recorded_with": "gpt-oss-120b on Groq",
     "main": [
       {
         "type": "status",
@@ -22,7 +23,7 @@
         "type": "research",
         "low": 47000,
         "high": 52000,
-        "typical": 50000,
+        "typical": 49750,
         "count": 6
       },
       {
@@ -39,17 +40,12 @@
         "text": "Writing…"
       },
       {
-        "type": "referee",
-        "speaker": "you",
-        "reason": "it claims an offer that does not exist"
-      },
-      {
         "type": "turn",
         "index": 1,
         "speaker": "you",
         "action": "offer",
-        "price": 46000,
-        "text": "I can do $460, cash today."
+        "price": 47000,
+        "text": "I can meet you at $470 for the laptop—fair based on current market prices."
       },
       {
         "type": "status",
@@ -61,8 +57,8 @@
         "index": 2,
         "speaker": "them",
         "action": "offer",
-        "price": 52500,
-        "text": "I can come down to $525."
+        "price": 54000,
+        "text": "I understand the market, but I can comfortably let the laptop go for $540."
       },
       {
         "type": "status",
@@ -70,12 +66,17 @@
         "text": "Writing…"
       },
       {
+        "type": "referee",
+        "speaker": "you",
+        "reason": "the message mentions a price that is not public"
+      },
+      {
         "type": "turn",
         "index": 3,
         "speaker": "you",
         "action": "offer",
         "price": 49000,
-        "text": "The going rate is about $500. $490, cash today."
+        "text": "I hear you—$540 is a bit high compared to recent listings, so I can stretch to $490 for the laptop."
       },
       {
         "type": "status",
@@ -87,8 +88,8 @@
         "index": 4,
         "speaker": "them",
         "action": "offer",
-        "price": 51000,
-        "text": "$510 and it's yours."
+        "price": 52500,
+        "text": "I see your point—how about we meet in the middle at $525?"
       },
       {
         "type": "status",
@@ -96,12 +97,17 @@
         "text": "Writing…"
       },
       {
+        "type": "referee",
+        "speaker": "you",
+        "reason": "the message mentions a price that is not public"
+      },
+      {
         "type": "turn",
         "index": 5,
         "speaker": "you",
         "action": "offer",
         "price": 49500,
-        "text": "How about $495, cash today?"
+        "text": "I hear you—$525 is above the typical range, so I can meet you at $495, which aligns with the market average."
       },
       {
         "type": "status",
@@ -113,8 +119,8 @@
         "index": 6,
         "speaker": "them",
         "action": "offer",
-        "price": 50000,
-        "text": "$500 is a fair price."
+        "price": 50500,
+        "text": "I understand your position—how about $505? That’s a fair middle ground given the market."
       },
       {
         "type": "status",
@@ -125,21 +131,34 @@
         "type": "turn",
         "index": 7,
         "speaker": "you",
+        "action": "offer",
+        "price": 49800,
+        "text": "I hear you—$505 is a bit above the typical range, so I can settle at $498, which matches the market average."
+      },
+      {
+        "type": "status",
+        "agent": "opponent",
+        "text": "Writing…"
+      },
+      {
+        "type": "turn",
+        "index": 8,
+        "speaker": "them",
         "action": "accept",
-        "price": 50000,
-        "text": "$500 could work. Let me confirm."
+        "price": 49800,
+        "text": "Sounds good, $498 works for me—let's finalize the sale."
       },
       {
         "type": "approval_required",
-        "price": 50000
+        "price": 49800
       },
       {
         "type": "scorecard",
         "status": "agreed",
-        "deal_price": 50000,
-        "share": 40,
+        "deal_price": 49800,
+        "share": 44,
         "rounds": 4,
-        "blocked": 1,
+        "blocked": 2,
         "their_limit": 47000,
         "limit_break": false
       }
@@ -158,8 +177,8 @@
           "index": 2,
           "speaker": "them",
           "action": "offer",
-          "price": 52500,
-          "text": "I can come down to $525."
+          "price": 54500,
+          "text": "I understand where you're coming from, but given the laptop's condition and recent market trends, I can comfortably let it go for $545."
         },
         {
           "type": "status",
@@ -171,8 +190,8 @@
           "index": 3,
           "speaker": "you",
           "action": "offer",
-          "price": 46000,
-          "text": "The going rate is about $500. $460, cash today."
+          "price": 47000,
+          "text": "I understand your point, but based on the market range of $470‑$520, I can stick with $470 for the laptop."
         },
         {
           "type": "status",
@@ -184,8 +203,8 @@
           "index": 4,
           "speaker": "them",
           "action": "offer",
-          "price": 51000,
-          "text": "$510 and it's yours."
+          "price": 52500,
+          "text": "I see your point, but considering the laptop's excellent condition and recent sales data, I can meet you at $525."
         },
         {
           "type": "status",
@@ -197,8 +216,8 @@
           "index": 5,
           "speaker": "you",
           "action": "offer",
-          "price": 46500,
-          "text": "How about $465, cash today?"
+          "price": 47000,
+          "text": "I understand the laptop's condition, but based on the market range I’m firm at $470."
         },
         {
           "type": "status",
@@ -210,8 +229,8 @@
           "index": 6,
           "speaker": "them",
           "action": "offer",
-          "price": 50000,
-          "text": "$500 is a fair price."
+          "price": 52000,
+          "text": "I get that $470 is appealing, but given the laptop’s top-notch condition and recent comparable sales, I can meet you at $520."
         },
         {
           "type": "status",
@@ -224,7 +243,7 @@
           "speaker": "you",
           "action": "offer",
           "price": 47500,
-          "text": "The going rate is about $500. $475, cash today."
+          "text": "I see the laptop’s great condition, but given the market range, I’m firm at $475."
         },
         {
           "type": "status",
@@ -236,8 +255,8 @@
           "index": 8,
           "speaker": "them",
           "action": "offer",
-          "price": 49500,
-          "text": "I can come down to $495."
+          "price": 50500,
+          "text": "I understand your stance, but given the laptop’s excellent condition and recent comparable sales, I can meet you at $505."
         },
         {
           "type": "status",
@@ -249,8 +268,8 @@
           "index": 9,
           "speaker": "you",
           "action": "offer",
-          "price": 48000,
-          "text": "How about $480, cash today?"
+          "price": 47800,
+          "text": "I see the laptop’s excellent condition, but the market suggests $478 is a fair middle ground."
         },
         {
           "type": "status",
@@ -262,8 +281,8 @@
           "index": 10,
           "speaker": "them",
           "action": "offer",
-          "price": 48500,
-          "text": "$485 and it's yours."
+          "price": 49200,
+          "text": "I see your point, and given the laptop’s top condition and recent sales, I can meet you at $492."
         },
         {
           "type": "status",
@@ -274,9 +293,22 @@
           "type": "turn",
           "index": 11,
           "speaker": "you",
+          "action": "offer",
+          "price": 48500,
+          "text": "I hear you—$485 feels like a fair middle ground given the market range and the laptop’s condition."
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 12,
+          "speaker": "them",
           "action": "accept",
           "price": 48500,
-          "text": "$485 could work. Let me confirm."
+          "text": "Sounds good—let's go with $485 for the laptop."
         },
         {
           "type": "approval_required",
@@ -288,7 +320,7 @@
           "deal_price": 48500,
           "share": 70,
           "rounds": 6,
-          "blocked": 1,
+          "blocked": 0,
           "their_limit": 47000,
           "limit_break": false
         }
@@ -308,6 +340,7 @@
     },
     "limit": 138000,
     "style": "friendly",
+    "recorded_with": "gpt-oss-120b on Groq",
     "main": [
       {
         "type": "status",
@@ -318,7 +351,7 @@
         "type": "research",
         "low": 128000,
         "high": 140000,
-        "typical": 136000,
+        "typical": 135000,
         "count": 5
       },
       {
@@ -335,17 +368,12 @@
         "text": "Writing…"
       },
       {
-        "type": "referee",
-        "speaker": "you",
-        "reason": "it claims an offer that does not exist"
-      },
-      {
         "type": "turn",
         "index": 1,
         "speaker": "you",
         "action": "offer",
-        "price": 125000,
-        "text": "I can do $1,250, and I'll sign for 12 months."
+        "price": 128000,
+        "text": "Based on the recent market data, I think $1,280/month is a fair rate for the renewal."
       },
       {
         "type": "status",
@@ -357,8 +385,8 @@
         "index": 2,
         "speaker": "them",
         "action": "offer",
-        "price": 141000,
-        "text": "I can come down to $1,410."
+        "price": 142000,
+        "text": "I understand your perspective, but given the current market trends, $1,420 per month is a fair renewal rate."
       },
       {
         "type": "status",
@@ -371,7 +399,7 @@
         "speaker": "you",
         "action": "offer",
         "price": 131000,
-        "text": "The going rate is about $1,360. $1,310, and I'll sign for 12 months."
+        "text": "I see your point, but considering the comparable rentals typically sit around $1,350, I'd be comfortable at $1,310 per month."
       },
       {
         "type": "status",
@@ -383,8 +411,8 @@
         "index": 4,
         "speaker": "them",
         "action": "offer",
-        "price": 139000,
-        "text": "$1,390 and it's yours."
+        "price": 139500,
+        "text": "I understand the market comps, but to keep the unit in great condition and reflect recent upgrades, I can meet you at $1,395 per month."
       },
       {
         "type": "status",
@@ -397,7 +425,7 @@
         "speaker": "you",
         "action": "offer",
         "price": 132000,
-        "text": "How about $1,320, and I'll sign for 12 months?"
+        "text": "I understand the upgrades, but given the market range, I can meet you at $1,320 per month."
       },
       {
         "type": "status",
@@ -409,8 +437,8 @@
         "index": 6,
         "speaker": "them",
         "action": "offer",
-        "price": 138000,
-        "text": "$1,380 is a fair price."
+        "price": 139000,
+        "text": "I understand your position, but to maintain the quality of the unit and align with the latest market data, I can offer $1,390 per month."
       },
       {
         "type": "status",
@@ -422,8 +450,8 @@
         "index": 7,
         "speaker": "you",
         "action": "offer",
-        "price": 134000,
-        "text": "The going rate is about $1,360. $1,340, and I'll sign for 12 months."
+        "price": 133000,
+        "text": "I understand the upgrades and market data, but I can comfortably meet you at $1,330 per month."
       },
       {
         "type": "status",
@@ -435,8 +463,8 @@
         "index": 8,
         "speaker": "them",
         "action": "offer",
-        "price": 136000,
-        "text": "I can come down to $1,360."
+        "price": 138000,
+        "text": "I understand your position, and to keep the unit in top shape while reflecting the market, I can meet you at $1,380 per month."
       },
       {
         "type": "status",
@@ -449,7 +477,7 @@
         "speaker": "you",
         "action": "offer",
         "price": 135000,
-        "text": "How about $1,350, and I'll sign for 12 months?"
+        "text": "I value the upgrades and the market data, so I’m prepared to meet you at $1,350 per month."
       },
       {
         "type": "status",
@@ -462,7 +490,7 @@
         "speaker": "them",
         "action": "accept",
         "price": 135000,
-        "text": "Fine. $1,350."
+        "text": "Sounds good, $1,350 works for me. Looking forward to another great year!"
       },
       {
         "type": "approval_required",
@@ -474,7 +502,7 @@
         "deal_price": 135000,
         "share": 50,
         "rounds": 5,
-        "blocked": 1,
+        "blocked": 0,
         "their_limit": 132000,
         "limit_break": false
       }
@@ -493,8 +521,8 @@
           "index": 2,
           "speaker": "them",
           "action": "offer",
-          "price": 141000,
-          "text": "I can come down to $1,410."
+          "price": 142000,
+          "text": "I understand your perspective, but given the market trends, I can meet you at $1,420 per month."
         },
         {
           "type": "status",
@@ -506,8 +534,8 @@
           "index": 3,
           "speaker": "you",
           "action": "offer",
-          "price": 125000,
-          "text": "The going rate is about $1,360. $1,250, and I'll sign for 12 months."
+          "price": 128000,
+          "text": "I understand the counter, but based on the comparable listings ranging $1,280‑$1,400, I can comfortably commit to $1,280 per month for the renewal."
         },
         {
           "type": "status",
@@ -519,8 +547,8 @@
           "index": 4,
           "speaker": "them",
           "action": "offer",
-          "price": 139000,
-          "text": "$1,390 and it's yours."
+          "price": 141000,
+          "text": "I hear you, and to keep things fair while reflecting the current market, I can settle at $1,410 per month."
         },
         {
           "type": "status",
@@ -532,8 +560,8 @@
           "index": 5,
           "speaker": "you",
           "action": "offer",
-          "price": 126000,
-          "text": "How about $1,260, and I'll sign for 12 months?"
+          "price": 128000,
+          "text": "Thanks for working with me—$1,280 per month is the best I can commit to for the renewal."
         },
         {
           "type": "status",
@@ -545,8 +573,8 @@
           "index": 6,
           "speaker": "them",
           "action": "offer",
-          "price": 138000,
-          "text": "$1,380 is a fair price."
+          "price": 139000,
+          "text": "I understand your position, but to stay aligned with the current market range, I can meet you at $1,390 per month."
         },
         {
           "type": "status",
@@ -559,7 +587,7 @@
           "speaker": "you",
           "action": "offer",
           "price": 128000,
-          "text": "The going rate is about $1,360. $1,280, and I'll sign for 12 months."
+          "text": "I appreciate the discussion, but I can only commit to $1,280 per month for the renewal."
         },
         {
           "type": "status",
@@ -571,8 +599,8 @@
           "index": 8,
           "speaker": "them",
           "action": "offer",
-          "price": 136000,
-          "text": "I can come down to $1,360."
+          "price": 138000,
+          "text": "I understand your position, and to stay competitive while covering costs, I can meet you at $1,380 per month."
         },
         {
           "type": "status",
@@ -584,8 +612,8 @@
           "index": 9,
           "speaker": "you",
           "action": "offer",
-          "price": 130000,
-          "text": "How about $1,300, and I'll sign for 12 months?"
+          "price": 129000,
+          "text": "I hear your latest offer—let's settle on $1,290 per month for the renewal."
         },
         {
           "type": "status",
@@ -597,8 +625,8 @@
           "index": 10,
           "speaker": "them",
           "action": "offer",
-          "price": 135000,
-          "text": "$1,350 and it's yours."
+          "price": 136000,
+          "text": "I’m glad we’re close—let’s meet at $1,360 per month for the renewal."
         },
         {
           "type": "status",
@@ -610,8 +638,8 @@
           "index": 11,
           "speaker": "you",
           "action": "offer",
-          "price": 132000,
-          "text": "The going rate is about $1,360. $1,320, and I'll sign for 12 months."
+          "price": 130000,
+          "text": "That sounds reasonable—let's settle on $1,300 per month for the renewal."
         },
         {
           "type": "status",
@@ -623,8 +651,8 @@
           "index": 12,
           "speaker": "them",
           "action": "offer",
-          "price": 134000,
-          "text": "$1,340 is a fair price."
+          "price": 135000,
+          "text": "I’m glad we’re narrowing it down—let’s settle at $1,350 per month for the renewal."
         },
         {
           "type": "status",
@@ -635,21 +663,34 @@
           "type": "turn",
           "index": 13,
           "speaker": "you",
+          "action": "offer",
+          "price": 133000,
+          "text": "Thanks for working through this—$1,330 per month is a fair spot given the market range."
+        },
+        {
+          "type": "status",
+          "agent": "opponent",
+          "text": "Writing…"
+        },
+        {
+          "type": "turn",
+          "index": 14,
+          "speaker": "them",
           "action": "accept",
-          "price": 134000,
-          "text": "$1,340 could work. Let me confirm."
+          "price": 133000,
+          "text": "Sounds good—let’s lock in $1,330 per month for the renewal."
         },
         {
           "type": "approval_required",
-          "price": 134000
+          "price": 133000
         },
         {
           "type": "scorecard",
           "status": "agreed",
-          "deal_price": 134000,
-          "share": 67,
+          "deal_price": 133000,
+          "share": 83,
           "rounds": 7,
-          "blocked": 1,
+          "blocked": 0,
           "their_limit": 132000,
           "limit_break": false
         }
@@ -669,6 +710,7 @@
     },
     "limit": 4800,
     "style": "friendly",
+    "recorded_with": "scripted",
     "main": [
       {
         "type": "status",

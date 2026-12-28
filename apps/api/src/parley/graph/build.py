@@ -9,7 +9,7 @@ from langgraph.graph.state import CompiledStateGraph
 from parley.agents.contracts import Brains
 from parley.graph.nodes import approval, close, scout_node, them_turn_node, you_turn_node
 from parley.graph.state import Public, RoomState
-from parley.graph.turn import build_turn_graph
+from parley.graph.turn import RETRY, build_turn_graph
 
 
 def route(state: Public) -> str:
@@ -25,7 +25,7 @@ def build_graph(
 ) -> CompiledStateGraph[Any, Any, Any, Any]:
     turn_graph = build_turn_graph(brains)
     graph = StateGraph(RoomState)
-    graph.add_node("scout", scout_node(brains))
+    graph.add_node("scout", scout_node(brains), retry_policy=RETRY)
     graph.add_node("you_turn", you_turn_node(turn_graph))
     graph.add_node("them_turn", them_turn_node(turn_graph))
     graph.add_node("approval", approval)

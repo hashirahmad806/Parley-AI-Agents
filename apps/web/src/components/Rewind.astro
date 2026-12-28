@@ -1,16 +1,14 @@
 ---
 import { replays } from '../data/replays';
-import type { ScorecardEvent, TurnEvent } from '../lib/events';
-import { money } from '../lib/money';
+import { outcome, recorder, type ScorecardEvent, type TurnEvent } from '../lib/events';
 import Chart from './Chart.astro';
 
-const { main, branch, limit, scenario } = replays.laptop;
+const { main, branch, limit, scenario, recorded_with } = replays.laptop;
 const turnsOf = (events: typeof main) => events.filter((e): e is TurnEvent => e.type === 'turn');
 const original = turnsOf(main);
 const rewound = [...original.slice(0, branch.keep_turns), ...turnsOf(branch.events)];
 const score = (events: typeof main) => events.find((e): e is ScorecardEvent => e.type === 'scorecard')!;
-const describe = (card: ScorecardEvent) =>
-  `deal at ${money(card.deal_price!, scenario.currency)}, ${card.share}% of the possible saving`;
+const describe = (events: typeof main) => outcome(score(events), scenario.currency);
 ---
 
 <section class="wrap grid items-center gap-9 py-20 md:py-28 lg:grid-cols-[1fr_1.15fr]" id="rewind">
@@ -25,12 +23,12 @@ const describe = (card: ScorecardEvent) =>
       class="mt-4 font-semibold"
       aria-live="polite"
       data-readout
-      data-original-text={`Original: ${describe(score(main))}.`}
-      data-branch-text={`Tougher branch: ${describe(score(branch.events))}. The original is kept.`}
+      data-original-text={`Original: ${describe(main)}.`}
+      data-branch-text={`Tougher branch: ${describe(branch.events)}. The original is kept.`}
     >
-      Original: {describe(score(main))}.
+      Original: {describe(main)}.
     </p>
-    <p class="mt-1 text-xs text-muted">Recorded from the real graph with the free test model.</p>
+    <p class="mt-1 text-xs text-muted">Recorded from the real graph with {recorder(recorded_with)}.</p>
   </div>
   <div class="card">
     <Chart

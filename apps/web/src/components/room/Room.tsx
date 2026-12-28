@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react';
-import type { Replay, RoomEvent, Style } from '../../lib/events';
+import { recorder, serverName, type Replay, type RoomEvent, type Style } from '../../lib/events';
 import { money } from '../../lib/money';
 import { Chat } from './Chat';
 import { OfferChart } from './OfferChart';
@@ -121,7 +121,7 @@ function Negotiation({ replay, api }: { replay: Replay; api: string }) {
             </select>
           </label>
           <button className="btn btn-solid">Negotiate live</button>
-          <span className="pill">server: {server === 'claude' ? 'Claude' : 'test model'}</span>
+          <span className="pill">server: {serverName(server)}</span>
         </form>
       )}
 
@@ -156,8 +156,8 @@ function Negotiation({ replay, api }: { replay: Replay; api: string }) {
 
       <p className="mt-3 text-xs text-muted">
         {live
-          ? `Live negotiation on your server, using ${server === 'claude' ? 'Claude' : 'the free test model'}.`
-          : 'A recording of the real agent graph, run with the free test model (no AI calls).'}
+          ? `Live negotiation on your server, using ${serverName(server ?? '')}.`
+          : `A recording of the real agent graph, run with ${recorder(replay.recorded_with)}.`}
       </p>
     </>
   );
