@@ -40,7 +40,8 @@ class Settings:
             judge_model=os.getenv("PARLEY_JUDGE_MODEL", ""),
             effort=choice("PARLEY_EFFORT", defaults.effort, get_args(Effort)),
             database_url=os.getenv("DATABASE_URL", ""),
-            deals_db=os.getenv("PARLEY_DEALS_DB", ".parley/deals.db"),
+            # Vercel's disk is read-only: there, deals need the database.
+            deals_db=os.getenv("PARLEY_DEALS_DB", "" if os.getenv("VERCEL") else ".parley/deals.db"),
             cors_origins=tuple(origins.split(",")) if origins else defaults.cors_origins,
             max_rooms=int(os.getenv("PARLEY_MAX_ROOMS") or defaults.max_rooms),
         )
