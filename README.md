@@ -72,6 +72,19 @@ The `--loop` part is needed on Windows. The server creates its tables on first s
 
 To test against a database: set `TEST_DATABASE_URL`, then `uv run pytest`. The tests add a row or two.
 
+## Host the backend on Vercel
+
+Create a second Vercel project from this repository with **Root Directory** `apps/api`. Vercel serves the `app` in `main.py`. Add these environment variables:
+
+| Name | Value |
+|---|---|
+| `DATABASE_URL` | Supabase **Transaction pooler** string (port 6543) |
+| `PARLEY_CORS_ORIGINS` | the website's address, with no `/` at the end |
+| `PARLEY_BRAINS` | `scripted` or `groq` |
+| `GROQ_API_KEY` | only for `groq` |
+
+Then set `PUBLIC_API_URL` in the website's project to the backend's address and redeploy it.
+
 ## Check it
 
 ```powershell
