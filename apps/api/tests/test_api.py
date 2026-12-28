@@ -6,13 +6,16 @@ from dataclasses import replace
 from typing import Any
 
 import anyio
+import groq
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from langgraph.checkpoint.memory import InMemorySaver
 
+from parley.agents.contracts import TurnContext
 from parley.api.app import create_app
 from parley.api.events import RoomView
-from parley.domain.types import Market, Scenario
+from parley.domain.types import Draft, Market, Scenario
 from parley.llm.scripted import ScriptedScout, scripted_brains
 from parley.settings import Settings
 
@@ -253,3 +256,56 @@ def test_every_change_to_a_room_is_recorded():
 
     assert [view.status for view in saved] == ["negotiating", "awaiting_approval", "agreed", "negotiating"]
     assert {view.room_id for view in saved} == {room}
+
+
+class SpentNegotiator:
+    def draft(self, ctx: TurnContext) -> Draft | None:
+        request = httpx.Request("POST", "https://api.groq.com")
+        raise groq.RateLimitError("daily limit", response=httpx.Response(429, request=request), body=None)
+
+
+def test_a_used_up_ai_limit_is_said_plainly():
+    app = create_app(brains=replace(scripted_brains(), negotiator=SpentNegotiator()))
+    with TestClient(app) as test_client:
+        room = new_room(test_client)
+        seen = events(test_client.post(f"/api/rooms/{room}/run"))
+    assert seen[-1]["type"] == "error" and "limit" in seen[-1]["message"]
+    assert "approval_required" not in [e["type"] for e in seen]
+
+
+DEAL = {
+    "side": "buy",
+    "title": "Used laptop",
+    "listing_text": "ThinkPad, charger included.",
+    "currency": "$",
+    "asking": 60000,
+    "limit": 52000,
+    "style": "friendly",
+    "comparables": [47000, 50000],
+    "first_message": "",
+    "channel": "paste",
+}
+
+
+def test_the_co_pilot_says_it_too():
+    app = create_app(
+        brains=replace(scripted_brains(), negotiator=SpentNegotiator()), checkpointer=InMemorySaver()
+    )
+    with TestClient(app) as test_client:
+        created = test_client.post("/api/deals", json=DEAL).json()
+        url = f"/api/deals/{created['deal_id']}/run"
+        seen = events(test_client.post(url, headers={"x-deal-key": created["key"]}))
+    assert seen[-1]["type"] == "error" and "limit" in seen[-1]["message"]
+
+
+def test_a_reply_from_the_chat_link_gets_the_reason_too():
+    class SpentReader:
+        def read(self, *args: Any, **kwargs: Any) -> Any:
+            SpentNegotiator().draft(None)  # type: ignore[arg-type]
+
+    app = create_app(brains=replace(scripted_brains(), reader=SpentReader()), checkpointer=InMemorySaver())
+    with TestClient(app) as test_client:
+        created = test_client.post("/api/deals", json=DEAL | {"channel": "chat"}).json()
+        test_client.post(f"/api/deals/{created['deal_id']}/run", headers={"x-deal-key": created["key"]})
+        response = test_client.post(f"/api/chat/{created['deal_id']}", json={"message": "$560?"})
+    assert response.status_code == 429 and "limit" in response.json()["detail"]

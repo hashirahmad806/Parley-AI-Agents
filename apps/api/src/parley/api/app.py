@@ -17,6 +17,7 @@ from parley.agents.contracts import Brains
 from parley.api import deals
 from parley.api.database import open_database
 from parley.api.events import Decision, NewPractice, NewRoom, Rewind, RoomEvent, RoomView, ScenarioView
+from parley.api.limits import RATE_LIMITS, said_plainly, too_many_requests
 from parley.api.rooms import Record, Rooms, scenario_view
 from parley.copilot.graph import build_copilot_graph
 from parley.domain.scenarios import SCENARIOS
@@ -93,6 +94,8 @@ def create_app(
             yield
 
     app = FastAPI(title="Parley", lifespan=lifespan)
+    for limit in RATE_LIMITS:
+        app.add_exception_handler(limit, too_many_requests)
     app.include_router(deals.router)
     app.include_router(deals.chat_router)
     app.add_middleware(
@@ -130,7 +133,7 @@ def create_app(
 
     @app.post("/api/rooms/{room_id}/run", response_class=EventSourceResponse)
     async def run(room_id: Claimed, rooms: RoomsDep) -> AsyncIterable[RoomEvent]:
-        async for event in rooms.stream(room_id, None):
+        async for event in said_plainly(rooms.stream(room_id, None)):
             yield event
 
     async def decision_payload(decision: Decision, room_id: Claimed, rooms: RoomsDep) -> Command[Any]:
@@ -147,7 +150,7 @@ def create_app(
     async def decide(
         room_id: Claimed, payload: Annotated[Any, Depends(decision_payload)], rooms: RoomsDep
     ) -> AsyncIterable[RoomEvent]:
-        async for event in rooms.stream(room_id, payload):
+        async for event in said_plainly(rooms.stream(room_id, payload)):
             yield event
 
     @app.post("/api/rooms/{room_id}/rewind")
