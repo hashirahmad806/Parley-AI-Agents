@@ -1,0 +1,1 @@
+function e(e,t=`$`){let n=e/100;return t+n.toLocaleString(`en-US`,{minimumFractionDigits:Number.isInteger(n)?0:2})}export{e as t};

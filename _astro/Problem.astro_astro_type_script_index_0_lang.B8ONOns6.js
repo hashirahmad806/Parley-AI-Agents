@@ -1,0 +1,1 @@
+import{a as e,s as n,t}from"./motion.Bi3Acmdn.js";if(!t()){let{words:t}=e.create(`#problem p`,{type:`words`});n.from(t,{opacity:.12,stagger:.1,ease:`none`,scrollTrigger:{trigger:`#problem`,start:`top 75%`,end:`center 45%`,scrub:!0}})}

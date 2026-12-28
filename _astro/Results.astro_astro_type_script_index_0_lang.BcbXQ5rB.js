@@ -1,0 +1,1 @@
+import{r as e,s as n,t}from"./motion.Bi3Acmdn.js";e(`[data-tile]`),t()||n.from(`[data-tile]`,{y:70,rotateX:-35,transformPerspective:900,autoAlpha:0,stagger:.1,duration:.9,scrollTrigger:{trigger:`[data-tiles]`,start:`top 85%`}});
