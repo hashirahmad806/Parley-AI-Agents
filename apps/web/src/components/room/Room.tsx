@@ -41,7 +41,10 @@ function Negotiation({ replay, api }: { replay: Replay; api: string }) {
   const { scenario } = replay;
   const otherSide = OTHER_SIDE[scenario.id] ?? 'Other side';
   const say = (cents: number) => money(cents, scenario.currency);
-  const { room, live, server, error, speed, replayMain, startLive, decide, rewind } = useRoom(replay, api);
+  const { room, live, server, error, speed, replayMain, startLive, decide, rewind, resume } = useRoom(
+    replay,
+    api,
+  );
   const [fast, setFast] = useState(false);
   const [limit, setLimit] = useState(String(replay.limit / 100));
   const [style, setStyle] = useState<Style>('friendly');
@@ -127,7 +130,12 @@ function Negotiation({ replay, api }: { replay: Replay; api: string }) {
 
       {error && (
         <p role="alert" className="mt-3 rounded-xl border border-them px-4 py-2 text-sm">
-          {error}
+          {error}{' '}
+          {resume && (
+            <button className="btn" onClick={() => void resume()}>
+              Try again
+            </button>
+          )}
         </p>
       )}
 

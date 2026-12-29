@@ -23,7 +23,7 @@ def groq_model(model: str, effort: Effort, **options: Any) -> ChatGroq:
         reasoning_effort="high" if effort in ("xhigh", "max") else effort,
         max_tokens=1024,  # counts against the per-minute token limit
         timeout=60,
-        max_retries=8,
+        max_retries=2,  # waits out a busy minute; a used-up day is reported, not waited for
         rate_limiter=InMemoryRateLimiter(requests_per_second=8 / 60),
         **options,
     )

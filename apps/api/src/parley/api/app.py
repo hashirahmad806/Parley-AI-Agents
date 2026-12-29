@@ -16,8 +16,18 @@ from langgraph.types import Command
 from parley.agents.contracts import Brains
 from parley.api import deals
 from parley.api.database import open_database
-from parley.api.events import Decision, NewPractice, NewRoom, Rewind, RoomEvent, RoomView, ScenarioView
-from parley.api.rooms import Record, Rooms, scenario_view
+from parley.api.events import (
+    Decision,
+    EndEvent,
+    ErrorEvent,
+    NewPractice,
+    NewRoom,
+    Rewind,
+    RoomEvent,
+    RoomView,
+    ScenarioView,
+)
+from parley.api.rooms import Record, Rooms, scenario_view, to_the_end
 from parley.copilot.graph import build_copilot_graph
 from parley.domain.scenarios import SCENARIOS
 from parley.domain.strategy import within_limit
@@ -129,8 +139,8 @@ def create_app(
         return await rooms.view(room_id)
 
     @app.post("/api/rooms/{room_id}/run", response_class=EventSourceResponse)
-    async def run(room_id: Claimed, rooms: RoomsDep) -> AsyncIterable[RoomEvent]:
-        async for event in rooms.stream(room_id, None):
+    async def run(room_id: Claimed, rooms: RoomsDep) -> AsyncIterable[RoomEvent | ErrorEvent | EndEvent]:
+        async for event in to_the_end(rooms.stream(room_id, None)):
             yield event
 
     async def decision_payload(decision: Decision, room_id: Claimed, rooms: RoomsDep) -> Command[Any]:
@@ -146,8 +156,8 @@ def create_app(
     @app.post("/api/rooms/{room_id}/decision", response_class=EventSourceResponse)
     async def decide(
         room_id: Claimed, payload: Annotated[Any, Depends(decision_payload)], rooms: RoomsDep
-    ) -> AsyncIterable[RoomEvent]:
-        async for event in rooms.stream(room_id, payload):
+    ) -> AsyncIterable[RoomEvent | ErrorEvent | EndEvent]:
+        async for event in to_the_end(rooms.stream(room_id, payload)):
             yield event
 
     @app.post("/api/rooms/{room_id}/rewind")

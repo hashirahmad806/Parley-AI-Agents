@@ -366,6 +366,30 @@ export interface components {
             /** Why */
             why: string;
         };
+        /**
+         * EndEvent
+         * @description The last event of a finished stream. A page that sees neither this nor an error was cut off.
+         */
+        EndEvent: {
+            /**
+             * Type
+             * @constant
+             */
+            type: "end";
+        };
+        /**
+         * ErrorEvent
+         * @description A stream that stopped early, and why.
+         */
+        ErrorEvent: {
+            /**
+             * Type
+             * @constant
+             */
+            type: "error";
+            /** Text */
+            text: string;
+        };
         /** GuestMessage */
         GuestMessage: {
             /** Message */

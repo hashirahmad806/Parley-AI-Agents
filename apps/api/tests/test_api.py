@@ -10,18 +10,22 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from parley.agents.contracts import TurnContext
 from parley.api.app import create_app
 from parley.api.events import RoomView
-from parley.domain.types import Market, Scenario
-from parley.llm.scripted import ScriptedScout, scripted_brains
+from parley.domain.types import Draft, Market, Scenario
+from parley.llm.scripted import ScriptedNegotiator, ScriptedScout, scripted_brains
 from parley.settings import Settings
 
 LAPTOP = {"scenario_id": "laptop", "limit": 52000, "style": "friendly"}
 
 
 def events(response: httpx.Response) -> list[dict[str, Any]]:
+    """A stream's events. It has to say how it stopped: "end" (dropped here) or "error"."""
     assert response.status_code == 200, response.text
-    return [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
+    seen = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
+    assert seen[-1]["type"] in ("end", "error"), "the stream was cut off"
+    return seen[:-1] if seen[-1]["type"] == "end" else seen
 
 
 @pytest.fixture
@@ -253,3 +257,65 @@ def test_every_change_to_a_room_is_recorded():
 
     assert [view.status for view in saved] == ["negotiating", "awaiting_approval", "agreed", "negotiating"]
     assert {view.room_id for view in saved} == {room}
+
+
+class OutOfQuota(Exception):
+    """What a provider's client raises when its limit is used up."""
+
+    status_code = 429
+
+
+class LimitedWriter(ScriptedNegotiator):
+    """A negotiator whose AI limit can run out; `hiccups` calls fail once for another reason."""
+
+    def __init__(self, available: bool = True, hiccups: int = 0) -> None:
+        self.available, self.hiccups, self.calls = available, hiccups, 0
+
+    def draft(self, ctx: TurnContext) -> Draft:
+        self.calls += 1
+        if not self.available:
+            raise OutOfQuota("Rate limit reached")
+        if self.calls <= self.hiccups:
+            raise Exception("The provider rejected that reply.")
+        return super().draft(ctx)
+
+
+def app_with(writer: LimitedWriter) -> TestClient:
+    return TestClient(create_app(brains=replace(scripted_brains(), negotiator=writer), settings=Settings()))
+
+
+def test_a_used_up_ai_limit_is_reported_at_once_and_the_run_resumes():
+    writer = LimitedWriter(available=False)
+    with app_with(writer) as client:
+        deal = new_deal(client)
+        last = run(client, deal)[-1]
+        assert last["type"] == "error" and "limit" in last["text"]
+        assert writer.calls == 1  # asking again a second later cannot help
+        assert events(client.post(f"/api/rooms/{new_room(client)}/run"))[-1]["type"] == "error"
+        writer.available = True
+        assert run(client, deal)[-1]["type"] == "draft"
+
+
+def test_a_passing_hiccup_is_still_retried():
+    writer = LimitedWriter(hiccups=1)
+    with app_with(writer) as client:
+        assert run(client, new_deal(client))[-1]["type"] == "draft"
+        assert writer.calls == 2
+
+
+def test_a_chat_picks_up_where_the_ai_limit_stopped_it():
+    writer = LimitedWriter()
+    with app_with(writer) as client:
+        deal = new_deal(client, channel="chat")
+        run(client, deal)
+        writer.available = False
+        refused = say(client, deal, "I can do $560.")
+        assert refused.status_code == 503 and "try again" in refused.json()["detail"]
+        writer.available = True
+        chat = say(client, deal, "I can do $560.").json()  # they press Send again
+        assert [m["sender"] for m in chat["messages"]] == ["agent", "you", "agent"]
+        writer.available = False
+        say(client, deal, "Then $550.")
+        writer.available = True
+        chat = say(client, deal, "Hello?").json()  # the missing reply first, then this one
+        assert [m["sender"] for m in chat["messages"][-4:]] == ["you", "agent", "you", "agent"]

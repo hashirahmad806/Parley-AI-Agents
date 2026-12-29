@@ -52,7 +52,8 @@ export const getChat = (api: string, id: string) =>
 export const sayInChat = (api: string, id: string, message: string) =>
   post(`${api}/api/chat/${id}`, { message }).then((r) => r.json() as Promise<ChatViewData>);
 
-/** Reads server-sent events, waiting for `show` before taking the next one. */
+/** Reads server-sent events, waiting for `show` before taking the next one. A finished stream ends
+ * with "end", a failed one with "error" and its reason; anything else was cut off on the way. */
 export async function stream<E = RoomEvent>(
   url: string,
   show: (event: E) => Promise<void> | void,
@@ -67,7 +68,11 @@ export async function stream<E = RoomEvent>(
     .getReader();
   for (;;) {
     const { done, value } = await reader.read();
-    if (done || signal.aborted) return;
-    await show(JSON.parse(value.data) as E);
+    if (signal.aborted) return;
+    if (done) throw new Error('The connection ended before the agent finished. Please try again.');
+    const event = JSON.parse(value.data);
+    if (event.type === 'end') return;
+    if (event.type === 'error') throw new Error(event.text);
+    await show(event as E);
   }
 }

@@ -87,6 +87,7 @@ export function useDeal(api: string) {
       const open = { id: created.deal_id, key: created.key };
       localStorage.setItem(SAVED, JSON.stringify(open));
       dispatch({ type: 'reset' });
+      dispatch({ type: 'sent' });
       setSaved(open);
       setView(created);
       await follow('run', open);

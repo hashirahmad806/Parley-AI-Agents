@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dealReducer, initialDeal, type DealAction } from './copilot';
+import { dealReducer, initialDeal, unsent, type DealAction } from './copilot';
 import { money } from './money';
 
 const listing: DealAction = {
@@ -40,5 +40,21 @@ describe('co-pilot screen', () => {
 
   it('writes letter currencies with a space', () => {
     expect([money(4500000, 'Rs'), money(46000, '$')]).toEqual(['Rs 45,000', '$460']);
+  });
+
+  it('offers to try again after a run that failed, until you do', () => {
+    const failed = run([{ type: 'sent' }, listing, { type: 'failed' }]);
+    expect([failed.failed, failed.writing]).toEqual([true, false]);
+    expect(dealReducer(failed, { type: 'sent' }).failed).toBe(false);
+    expect(dealReducer(failed, draft).failed).toBe(false);
+  });
+
+  it('knows when your agent has not sent its first message', () => {
+    expect([unsent(run([listing])), unsent(run([listing, mine]))]).toEqual([true, false]);
+  });
+
+  it('forgets a failed run once your agent’s message arrives', () => {
+    const failed = run([listing, { type: 'failed' }]);
+    expect([dealReducer(failed, listing).failed, dealReducer(failed, mine).failed]).toEqual([true, false]);
   });
 });

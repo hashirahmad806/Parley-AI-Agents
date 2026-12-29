@@ -1,7 +1,7 @@
 """A room is one LangGraph thread: create it, stream it, decide, rewind."""
 
 from collections import deque
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterable, AsyncIterator, Awaitable, Callable
 from typing import Any
 from uuid import uuid4
 
@@ -12,6 +12,8 @@ from langgraph.graph.state import CompiledStateGraph
 
 from parley.api.events import (
     ApprovalEvent,
+    EndEvent,
+    ErrorEvent,
     NewPractice,
     NewRoom,
     ResearchEvent,
@@ -27,6 +29,7 @@ from parley.domain.strategy import price_step
 from parley.domain.types import Item, Style
 from parley.graph.nodes import scorecard
 from parley.graph.state import negotiation_input, room_input
+from parley.graph.turn import out_of_quota
 
 Values = dict[str, Any]
 Record = Callable[[RoomView], Awaitable[None]]
@@ -55,6 +58,19 @@ def history(values: Values, pending: bool, finished: bool) -> list[RoomEvent]:
     if finished:
         events.append(ScorecardEvent(type="scorecard", **scorecard(values)))
     return events
+
+
+async def to_the_end[E](events: AsyncIterable[E]) -> AsyncIterator[E | ErrorEvent | EndEvent]:
+    """A stream always says how it stopped: "end", or why it could not finish."""
+    try:
+        async for event in events:
+            yield event
+    except Exception as error:
+        if not out_of_quota(error):
+            raise
+        yield ErrorEvent(type="error", text="The free AI limit is used up for now. Please try again later.")
+    else:
+        yield EndEvent(type="end")
 
 
 class Threads:

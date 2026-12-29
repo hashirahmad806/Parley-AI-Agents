@@ -72,7 +72,10 @@ export function PracticeRoom({ api, view, reset }: Props) {
       </header>
       {error && (
         <p role="alert" className="mt-3 rounded-xl border border-them px-4 py-2 text-sm">
-          {error}
+          {error}{' '}
+          <button className="btn" onClick={() => void follow('run')}>
+            Try again
+          </button>
         </p>
       )}
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[200px_1fr_360px]">

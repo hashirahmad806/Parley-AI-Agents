@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Answer, DealState, DealViewData } from '../../lib/copilot';
+import { unsent, type Answer, type DealState, type DealViewData } from '../../lib/copilot';
 import { money } from '../../lib/money';
 import { withBase } from '../../lib/site';
 import { OfferChart } from '../room/OfferChart';
@@ -18,6 +18,8 @@ export function DealScreen({ view, deal, answer, retry, reset }: Props) {
   const say = (value: number) => money(value, setup.currency);
   const chat = setup.channel === 'chat';
   const waiting = view.status === 'awaiting_approval' && !deal.done;
+  // The last run stopped early, or a chat's first message never went out.
+  const stalled = deal.failed || (chat && unsent(deal));
   const otherSide = setup.side === 'buy' ? 'Seller' : 'Buyer';
   const bubble = (mine: boolean) =>
     `rounded-xl border border-l-4 border-line bg-card px-3 py-2 ${mine ? 'ml-8 border-l-you' : 'mr-8 border-l-them'}`;
@@ -75,7 +77,7 @@ export function DealScreen({ view, deal, answer, retry, reset }: Props) {
               </div>
             </div>
           )}
-          {chat && !deal.done && !waiting && (
+          {chat && !deal.done && !waiting && !stalled && (
             <button className="btn" onClick={() => void answer({ action: 'walk' })}>
               Stop and walk away
             </button>
@@ -88,9 +90,9 @@ export function DealScreen({ view, deal, answer, retry, reset }: Props) {
               answer={answer}
             />
           )}
-          {!chat && !deal.draft && !deal.done && !deal.writing && (
+          {!deal.draft && !deal.done && !deal.writing && (stalled || !chat) && (
             <button className="btn" onClick={() => void retry()}>
-              Write my draft again
+              {stalled ? 'Try again' : 'Write my draft again'}
             </button>
           )}
           {deal.done && (

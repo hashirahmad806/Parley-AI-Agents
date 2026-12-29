@@ -18,6 +18,7 @@ export interface DealState {
   draft: Schemas['DraftEvent'] | null;
   done: Schemas['DoneEvent'] | null;
   writing: boolean;
+  failed: boolean; // the last run stopped early: offer to try again
 }
 
 export const initialDeal: DealState = {
@@ -27,16 +28,21 @@ export const initialDeal: DealState = {
   draft: null,
   done: null,
   writing: false,
+  failed: false,
 };
+
+/** Your agent has said nothing yet: its first message was never written. */
+export const unsent = (deal: DealState) =>
+  !deal.turns.some((turn) => turn.speaker === 'you' && turn.action !== 'listing');
 
 export function dealReducer(deal: DealState, action: DealAction): DealState {
   switch (action.type) {
     case 'reset':
       return initialDeal;
     case 'sent':
-      return { ...deal, notes: [], writing: true };
+      return { ...deal, notes: [], writing: true, failed: false };
     case 'failed':
-      return { ...deal, writing: false };
+      return { ...deal, writing: false, failed: true };
     case 'status':
       return { ...deal, writing: true };
     case 'research':
@@ -44,15 +50,17 @@ export function dealReducer(deal: DealState, action: DealAction): DealState {
     case 'turn': {
       const turns = [...deal.turns];
       turns[action.index] = action;
-      return { ...deal, turns, draft: null };
+      // A new message from your agent means the run that failed has been made up for.
+      const made = action.speaker === 'you' && !deal.turns[action.index];
+      return { ...deal, turns, draft: null, failed: deal.failed && !made };
     }
     case 'referee':
       return { ...deal, notes: [...deal.notes, `The Referee blocked a draft: ${action.reason}.`] };
     case 'warning':
       return { ...deal, notes: [...deal.notes, action.text] };
     case 'draft':
-      return { ...deal, draft: action, writing: false };
+      return { ...deal, draft: action, writing: false, failed: false };
     case 'done':
-      return { ...deal, done: action, draft: null, writing: false };
+      return { ...deal, done: action, draft: null, writing: false, failed: false };
   }
 }

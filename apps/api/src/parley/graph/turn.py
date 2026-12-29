@@ -1,8 +1,9 @@
 """One turn: a brain writes, the referee checks, one redraft, then a safe template."""
 
+from collections.abc import Callable
 from dataclasses import replace
 from operator import add
-from typing import Annotated, Any, TypedDict
+from typing import Annotated, Any, TypedDict, cast
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
@@ -12,8 +13,19 @@ from parley.agents.contracts import Brains, TurnContext
 from parley.domain.rules import accept_line, check_draft, money
 from parley.domain.types import Draft
 
+
+def out_of_quota(error: Exception) -> bool:
+    """The provider's limit is used up, so asking again a moment later cannot help."""
+    return getattr(error, "status_code", None) == 429
+
+
+def _worth_retrying(error: Exception) -> bool:
+    passing = cast(Callable[[Exception], bool], RetryPolicy().retry_on)  # LangGraph's own rule
+    return passing(error) and not out_of_quota(error)
+
+
 # A model can now and then return a reply its provider rejects; asking again usually works.
-RETRY = RetryPolicy(max_attempts=3)
+RETRY = RetryPolicy(max_attempts=3, retry_on=_worth_retrying)
 
 
 class TurnState(TypedDict):

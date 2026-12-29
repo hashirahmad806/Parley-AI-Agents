@@ -51,8 +51,20 @@ export function useRoom(replay: Replay, api: string) {
     return show(replay.branch.events, signal);
   };
 
+  // Picks a live run up where it stopped, after an error or a connection cut short.
+  const resume = async () => {
+    const signal = abort.current.signal;
+    setError(null);
+    try {
+      await stream(`${api}/api/rooms/${roomId.current}/run`, paced(signal), signal);
+    } catch (e) {
+      report(e);
+    }
+  };
+
   const startLive = async (limit: number, style: Style) => {
     const signal = fresh(true);
+    roomId.current = '';
     try {
       const view = await createRoom(api, { scenario_id: replay.scenario.id, limit, style });
       roomId.current = view.room_id;
@@ -110,5 +122,16 @@ export function useRoom(replay: Replay, api: string) {
     // Runs once per scenario: the parent remounts this component when the scenario changes.
   }, []);
 
-  return { room, live, server, error, speed, replayMain, startLive, decide, rewind };
+  return {
+    room,
+    live,
+    server,
+    error,
+    speed,
+    replayMain,
+    startLive,
+    decide,
+    rewind,
+    resume: live && roomId.current ? resume : null,
+  };
 }

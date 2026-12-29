@@ -17,6 +17,8 @@ from parley.api.events import (
     DealView,
     DoneEvent,
     DraftEvent,
+    EndEvent,
+    ErrorEvent,
     GuestMessage,
     NewDeal,
     NewDealView,
@@ -24,9 +26,10 @@ from parley.api.events import (
     TurnEvent,
     deal_event,
 )
-from parley.api.rooms import Threads, Values
+from parley.api.rooms import Threads, Values, to_the_end
 from parley.copilot.graph import Setup, deal_input
 from parley.domain.strategy import within_limit
+from parley.graph.turn import out_of_quota
 
 
 def history(values: Values, waiting: bool, finished: bool) -> list[DealEvent]:
@@ -150,8 +153,8 @@ async def get_deal(deal_id: Owned, deals: DealsDep) -> DealView:
 
 
 @router.post("/{deal_id}/run", response_class=EventSourceResponse)
-async def run_deal(deal_id: Claimed, deals: DealsDep) -> AsyncIterable[DealEvent]:
-    async for event in deals.stream(deal_id, None):
+async def run_deal(deal_id: Claimed, deals: DealsDep) -> AsyncIterable[DealEvent | ErrorEvent | EndEvent]:
+    async for event in to_the_end(deals.stream(deal_id, None)):
         yield event
 
 
@@ -168,8 +171,8 @@ async def answer_payload(answer: Answer, deal_id: Claimed, deals: DealsDep) -> C
 @router.post("/{deal_id}/answer", response_class=EventSourceResponse)
 async def answer_deal(
     deal_id: Claimed, payload: Annotated[Any, Depends(answer_payload)], deals: DealsDep
-) -> AsyncIterable[DealEvent]:
-    async for event in deals.stream(deal_id, payload):
+) -> AsyncIterable[DealEvent | ErrorEvent | EndEvent]:
+    async for event in to_the_end(deals.stream(deal_id, payload)):
         yield event
 
 
@@ -199,12 +202,21 @@ async def guest_says(deal_id: ChatDeal, guest: GuestMessage, deals: DealsDep) ->
     deals.busy.add(deal_id)
     try:
         values, next_nodes = await deals.snapshot(deal_id)
+        if next_nodes not in ((), ("answer",)):  # a reply was never written: write it first
+            await deals.graph.ainvoke(None, deals.config(deal_id))
+            if values["turns"] and values["turns"][-1]["text"] == guest.message:  # sent again to retry
+                return await deals.chat(deal_id)
+            values, next_nodes = await deals.snapshot(deal_id)
         if values["status"] == "awaiting_approval":
             raise HTTPException(409, "Waiting for their approval.")
         if next_nodes != ("answer",):
             raise HTTPException(409, "This negotiation has ended.")
         reply = Command(resume={"action": "reply", "reply": guest.message})
         await deals.graph.ainvoke(reply, deals.config(deal_id))
+    except Exception as error:
+        if not out_of_quota(error):
+            raise
+        raise HTTPException(503, "The agent cannot reply right now. Please try again later.") from error
     finally:
         deals.busy.discard(deal_id)
     return await deals.chat(deal_id)

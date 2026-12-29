@@ -98,6 +98,19 @@ class Rewind(BaseModel):
     style: Style
 
 
+class ErrorEvent(BaseModel):
+    """A stream that stopped early, and why."""
+
+    type: Literal["error"]
+    text: str
+
+
+class EndEvent(BaseModel):
+    """The last event of a finished stream. A page that sees neither this nor an error was cut off."""
+
+    type: Literal["end"]
+
+
 class DraftEvent(BaseModel):
     """Your next message, written and checked. You send it yourself."""
 
