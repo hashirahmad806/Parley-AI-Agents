@@ -21,8 +21,10 @@ def price_step(listing: int) -> int:
 
 
 def buyer_opening(limit: int, anchor: int, step: int, target: int | None = None) -> int:
-    """Start a little under the anchor price (or at your target), never above your limit."""
-    return _snap(min(target or anchor * 0.98, limit), step, down=True)
+    """Start at your target, or a little under the anchor price with a tenth of your limit
+    kept back to bargain with. Never above your limit."""
+    start = min(target, limit) if target else min(anchor * 0.98, limit * 9 // 10)
+    return max(_snap(start, step, down=True), min(step, limit))  # never a price of nothing
 
 
 def price_range(

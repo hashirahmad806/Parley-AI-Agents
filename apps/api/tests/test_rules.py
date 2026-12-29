@@ -25,10 +25,12 @@ def test_range_never_passes_the_limit(side: Side, opening: int, limit: int):
             last = high if side == "buy" else low
 
 
-def test_buyer_opens_below_the_market_and_never_above_the_limit():
+def test_buyer_opens_below_the_market_and_keeps_room_under_the_limit():
     assert buyer_opening(52000, 47000, 500) == 46000
-    assert buyer_opening(45000, 47000, 500) == 45000
+    assert buyer_opening(45000, 47000, 500) == 40500  # never the whole limit
+    assert buyer_opening(7000, 7200, 100) == 6300
     assert buyer_opening(52000, 47000, 500, target=44000) == 44000
+    assert buyer_opening(100, 7200, 100) == 100  # a tiny limit never becomes a free offer
 
 
 def test_accept_is_allowed_only_inside_the_range():
